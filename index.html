@@ -1,0 +1,3121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Colormaq · Comparador de Vendas & Concorrência</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f5f7fa;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #dce3ec;
+      --card-border: #e7edf4;
+      --foreground: #0f172a;
+      --muted-foreground: #526071;
+      --placeholder: #8a97a8;
+      --primary: #0057b8;
+      --primary-foreground: #ffffff;
+      --secondary: #e8f1fb;
+      --secondary-foreground: #0b3d7a;
+      --accent: #0057b8;
+      --link: #0057b8;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0d131f;
+        --content: #141c2b;
+        --card: #151e2e;
+        --sidebar: #111827;
+        --border: #263349;
+        --card-border: #1f2b3f;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #1e2d45;
+        --secondary-foreground: #bfdbfe;
+        --accent: #3b82f6;
+        --link: #60a5fa;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 15;
+    }
+    .sticky-corner {
+      position: sticky;
+      left: 0;
+      top: 0;
+      z-index: 25;
+    }
+    .sticky-head {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .col-shadow::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: -8px;
+      bottom: 0;
+      width: 8px;
+      pointer-events: none;
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.12), transparent);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeSlide 0.18s ease-out; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <div id="app" class="max-w-7xl mx-auto pb-16">
+    <!-- Top Bar Sticky -->
+    <header class="sticky top-0 z-30 bg-[var(--background)] border-b border-[var(--border)]">
+      <div class="px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0 tracking-tight">
+            CM
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold leading-tight truncate">Colormaq · Guia de Duelo</h1>
+            <p class="text-xs text-[var(--muted-foreground)] truncate">Comparador de balcão & pesquisa de campo</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnOpenQuickAdd" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            <span>+ Campo</span>
+          </button>
+          <button id="btnOpenDataModal" type="button" title="Importar apresentação ou fazer backup" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--secondary)] transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span class="hidden sm:inline">Importar / Backup</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Unified Search Bar -->
+      <div class="px-3 sm:px-5 pb-2.5 relative">
+        <div class="relative">
+          <svg class="w-4 h-4 text-[var(--muted-foreground)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="globalSearch" type="search" autocomplete="off"
+            placeholder="Buscar Colormaq ou concorrente (ex: Consul 12kg, IBBL, Mondial 8L, Midea Inverter)..."
+            class="w-full pl-9 pr-9 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] transition" />
+          <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] hover:text-[var(--foreground)] p-1 cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <!-- Search Results Dropdown -->
+        <div id="searchDropdown" class="hidden absolute left-3 right-3 sm:left-5 sm:right-5 top-full mt-1 bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-xl max-h-80 overflow-y-auto z-40 divide-y divide-[var(--card-border)]"></div>
+      </div>
+
+      <!-- Category Strip -->
+      <div class="px-3 sm:px-5 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="categoryStrip"></div>
+    </header>
+
+    <main class="px-3 sm:px-5 pt-3 space-y-4">
+      <!-- Capacity Filter + Colormaq Product Selector -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">1. Escolha o modelo Colormaq</span>
+            <span id="catSummaryBadge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium"></span>
+          </div>
+          <div id="capacityStrip" class="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full"></div>
+        </div>
+        <div id="colormaqCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+      </section>
+
+      <!-- Active Duel Workspace -->
+      <section id="duelSection" class="space-y-3 animate-in">
+        <!-- Duel Header & Competitor Picker -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">COLORMAQ</span>
+                <span id="duelModelCode" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+                <span id="duelFieldIndicator" class="hidden text-xs px-2 py-0.5 rounded-md border border-[var(--border)] text-[var(--success)] font-medium">Com nota de campo</span>
+              </div>
+              <h2 id="duelTitle" class="text-base sm:text-lg font-bold leading-snug"></h2>
+              <p id="duelSubtitle" class="text-xs text-[var(--muted-foreground)]"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div id="duelScorePill" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--card-border)] text-xs font-semibold tabular-nums"></div>
+              <button id="btnEditActiveCm" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:bg-[var(--secondary)] transition cursor-pointer">
+                Editar / Campo
+              </button>
+            </div>
+          </div>
+
+          <!-- Competitor Selection Chips -->
+          <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]">2. Concorrentes na tabela (toque para ligar/desligar):</span>
+              <div class="flex items-center gap-2">
+                <button id="btnToggleAllCompetitors" type="button" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Ver todos da categoria</button>
+              </div>
+            </div>
+            <div id="competitorChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Main View Tabs -->
+          <div class="flex items-center gap-1 pt-2 border-t border-[var(--card-border)] overflow-x-auto no-scrollbar" id="duelTabs">
+            <button data-tab="table" type="button" class="duel-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+              Tabela Lado a Lado
+            </button>
+            <button data-tab="pitch" type="button" class="duel-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+              Prós, Contras & Objeções
+            </button>
+            <button data-tab="field" type="button" class="duel-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+              Pesquisa de Campo
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: Side-by-Side Comparison Table -->
+        <div id="tabTable" class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <div class="px-3 py-2 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+            <span>Deslize para o lado para comparar vários concorrentes. A coluna <strong>Colormaq</strong> fica fixa.</span>
+            <span class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>Vantagem</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[var(--warning)]"></span>Atenção</span>
+            </span>
+          </div>
+          <div class="overflow-x-auto w-full">
+            <table id="compareTable" class="w-full border-collapse text-xs sm:text-sm text-left"></table>
+          </div>
+        </div>
+
+        <!-- TAB 2: Pros, Cons & Objection Handling -->
+        <div id="tabPitch" class="hidden space-y-3">
+          <!-- Focus Competitor Bar -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[var(--muted-foreground)]">Focar argumentos contra:</span>
+            <div id="pitchFocusChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <!-- Pros Card -->
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[var(--success)] shrink-0"></span>
+                  <h3 class="text-sm font-bold">Pontos Fortes Colormaq (Prós)</h3>
+                </div>
+                <button id="btnAddPro" type="button" class="text-xs px-2 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-80 cursor-pointer">+ Adicionar</button>
+              </div>
+              <form id="inlineProForm" class="hidden p-2.5 rounded-lg bg-[var(--background)] border border-[var(--primary)] space-y-2">
+                <input id="inlineProInput" type="text" placeholder="Ex: Entrega na mesma semana · Cliente elogiou o acabamento..." class="w-full px-2.5 py-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs" />
+                <div class="flex justify-end gap-1.5">
+                  <button id="btnCancelPro" type="button" class="px-2.5 py-1 rounded-md border border-[var(--border)] text-xs cursor-pointer">Cancelar</button>
+                  <button type="submit" class="px-3 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Salvar pró</button>
+                </div>
+              </form>
+              <ul id="prosList" class="space-y-2"></ul>
+            </div>
+
+            <!-- Cons + Objection Counter Card -->
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[var(--warning)] shrink-0"></span>
+                  <h3 class="text-sm font-bold">Contras & Como Contornar Objeções</h3>
+                </div>
+                <button id="btnAddObjection" type="button" class="text-xs px-2 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-80 cursor-pointer">+ Objeção</button>
+              </div>
+              <form id="inlineObjForm" class="hidden p-2.5 rounded-lg bg-[var(--background)] border border-[var(--primary)] space-y-2">
+                <input id="inlineObjTrigger" type="text" placeholder='O que o cliente fala (ex: "Mas a outra marca tem X")' class="w-full px-2.5 py-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs" />
+                <textarea id="inlineObjCounter" rows="2" placeholder="Como responder e virar a venda..." class="w-full px-2.5 py-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs"></textarea>
+                <div class="flex justify-end gap-1.5">
+                  <button id="btnCancelObj" type="button" class="px-2.5 py-1 rounded-md border border-[var(--border)] text-xs cursor-pointer">Cancelar</button>
+                  <button type="submit" class="px-3 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Salvar objeção</button>
+                </div>
+              </form>
+              <div id="objectionsList" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Competitor Weaknesses / Reclame Aqui Digest -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[var(--error)] shrink-0"></span>
+                <h3 class="text-sm font-bold">Pontos Fracos & Reclamações Comuns da Concorrência</h3>
+              </div>
+              <span class="text-xs text-[var(--muted-foreground)]">Resumo de avaliações de loja + Reclame Aqui (editável)</span>
+            </div>
+            <div id="competitorComplaintsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Field Research & Protected Manual Updates -->
+        <div id="tabField" class="hidden space-y-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <h3 class="text-sm font-bold">Pesquisa de Campo Protegida</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Seus <strong>Preços de Loja Física</strong> e <strong>Anotações de Campo</strong> ficam separados dos dados de internet e são salvos automaticamente neste navegador.
+              </p>
+            </div>
+            <button id="btnOpenQuickAddFromField" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+              + Cadastrar Concorrente Visto na Loja
+            </button>
+          </div>
+          <div id="fieldCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Quick Add Competitor / Colormaq with Smart Paste Parser -->
+  <div id="quickAddModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto p-4 space-y-3.5">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+        <div>
+          <h3 class="text-base font-bold">Cadastrar Produto (Pesquisa de Campo)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Digite marca/modelo ou cole a ficha de um site para preencher automático</p>
+        </div>
+        <button data-close="quickAddModal" type="button" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] cursor-pointer text-[var(--muted-foreground)]">✕</button>
+      </div>
+
+      <form id="quickAddForm" class="space-y-3">
+        <!-- Type Switch -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <label class="text-center py-1.5 rounded-md text-xs font-semibold cursor-pointer has-[:checked]:bg-[var(--primary)] has-[:checked]:text-[var(--primary-foreground)]">
+            <input type="radio" name="qaIsColormaq" value="false" checked class="sr-only" />
+            Concorrente
+          </label>
+          <label class="text-center py-1.5 rounded-md text-xs font-semibold cursor-pointer has-[:checked]:bg-[var(--primary)] has-[:checked]:text-[var(--primary-foreground)]">
+            <input type="radio" name="qaIsColormaq" value="true" class="sr-only" />
+            Novo Modelo Colormaq
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium mb-1">Categoria *</label>
+            <select id="qaCategory" required class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Marca *</label>
+            <input id="qaBrand" type="text" required placeholder="Ex: Consul, Electrolux, Midea..." list="brandsDatalist" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm" />
+            <datalist id="brandsDatalist"></datalist>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium mb-1">Modelo / Nome *</label>
+            <input id="qaModel" type="text" required placeholder="Ex: Lavadora CWH14AB 14kg" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Capacidade / Tamanho *</label>
+            <input id="qaCapacityLabel" type="text" required placeholder="Ex: 14kg, 6L, 12.000 BTUs, Galão" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm" />
+          </div>
+        </div>
+
+        <!-- Helper: Web Search & Auto-Parse -->
+        <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold">Puxar ficha técnica rápido</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button id="btnSearchGoogleSpec" type="button" class="text-xs px-2 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80 cursor-pointer">
+                Buscar ficha no Google ↗
+              </button>
+              <button id="btnSearchMlPrice" type="button" class="text-xs px-2 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80 cursor-pointer">
+                Ver preço Mercado Livre ↗
+              </button>
+            </div>
+          </div>
+          <textarea id="qaPasteSpec" rows="3" placeholder="Cole aqui qualquer trecho de ficha técnica, página da loja ou apresentação (ex: '14kg, 1500W, R$ 1.899, Selo A, 155L/ciclo, 750 rpm, 12 meses') e clique em Extrair..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span id="qaParseFeedback" class="text-xs text-[var(--muted-foreground)]"></span>
+            <button id="btnParseSpecText" type="button" class="text-xs px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 cursor-pointer">
+              Extrair dados do texto
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium mb-1">Preço Loja Física (R$)</label>
+            <input id="qaStorePrice" type="number" step="0.01" placeholder="Ex: 1999" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Preço Internet (R$)</label>
+            <input id="qaWebPrice" type="number" step="0.01" placeholder="Ex: 1849" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm tabular-nums" />
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs font-medium mb-1">Onde viu (Loja)</label>
+            <input id="qaStoreName" type="text" placeholder="Ex: Casas Bahia centro" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium mb-1">Potência / Motor</label>
+            <input id="qaPower" type="text" placeholder="Ex: 750W / Inverter" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Consumo</label>
+            <input id="qaConsumption" type="text" placeholder="Ex: 150L · 0,42 kWh" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Selo Procel</label>
+            <select id="qaProcel" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+              <option value="A">Classe A</option>
+              <option value="B">Classe B</option>
+              <option value="C">Classe C</option>
+              <option value="N/A">Não se aplica</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Garantia</label>
+            <input id="qaWarranty" type="text" value="12 meses" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Nota Loja (0–5)</label>
+            <input id="qaRating" type="number" step="0.1" min="0" max="5" placeholder="4.6" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Reclame Aqui (0–10)</label>
+            <input id="qaRaScore" type="number" step="0.1" min="0" max="10" placeholder="7.8" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium mb-1">Diferenciais / Recursos principais</label>
+          <input id="qaHighlights" type="text" placeholder="Ex: Cesto inox, 12 programas, Wi-Fi, R-32..." class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium mb-1">Anotações de Campo (acabamento, objeções, promoção)</label>
+          <textarea id="qaFieldNotes" rows="2" placeholder="Ex: Tampa parece frágil ao vivo; promoção só à vista até sexta..." class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+          <button data-close="quickAddModal" type="button" class="px-3 py-2 rounded-lg border border-[var(--border)] text-xs font-medium cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">Salvar e Comparar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Edit Existing Product & Field Notes -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto p-4 space-y-3.5">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+        <div>
+          <h3 id="editModalTitle" class="text-base font-bold">Editar Produto</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Campos de Pesquisa de Campo são protegidos contra sobrescrita</p>
+        </div>
+        <button data-close="editModal" type="button" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] cursor-pointer text-[var(--muted-foreground)]">✕</button>
+      </div>
+      <form id="editForm" class="space-y-3">
+        <input type="hidden" id="editId" />
+
+        <!-- Field Research Block -->
+        <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--primary)] space-y-2.5">
+          <div class="text-xs font-bold text-[var(--primary)] uppercase tracking-wider">Pesquisa de Campo (Protegida)</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-medium mb-1">Preço Loja Física (R$)</label>
+              <input id="editStorePrice" type="number" step="0.01" placeholder="Sem anotação" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs sm:text-sm tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Loja / Concorrente</label>
+              <input id="editStoreName" type="text" placeholder="Ex: Magalu / Loja X" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs sm:text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Anotações de Campo (acabamento ao vivo, promoções, dica)</label>
+            <textarea id="editFieldNotes" rows="2" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs"></textarea>
+          </div>
+        </div>
+
+        <!-- Reference & Specs Block -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase tracking-wider">Ficha Técnica & Referência Online</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-medium mb-1">Nome / Modelo</label>
+              <input id="editModel" type="text" required class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Preço Internet (R$)</label>
+              <input id="editWebPrice" type="number" step="0.01" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm tabular-nums" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-xs font-medium mb-1">Capacidade</label>
+              <input id="editCapacityLabel" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Potência / Motor</label>
+              <input id="editPower" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Consumo</label>
+              <input id="editConsumption" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Desempenho / Extra</label>
+              <input id="editExtraMetric" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Selo Procel</label>
+              <input id="editProcel" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Garantia</label>
+              <input id="editWarranty" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Voltagem</label>
+              <input id="editVoltage" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Nota Loja (0–5)</label>
+              <input id="editRating" type="number" step="0.1" min="0" max="5" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Reclame Aqui (0–10)</label>
+              <input id="editRaScore" type="number" step="0.1" min="0" max="10" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Diferenciais (separe por vírgula)</label>
+            <input id="editHighlights" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Principais reclamações / pontos fracos (um por linha)</label>
+            <textarea id="editComplaints" rows="3" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs"></textarea>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+          <button id="btnDeleteProduct" type="button" class="hidden px-3 py-2 rounded-lg text-xs font-medium text-[var(--error)] hover:bg-[var(--secondary)] cursor-pointer">Excluir item</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button data-close="editModal" type="button" class="px-3 py-2 rounded-lg border border-[var(--border)] text-xs font-medium cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">Salvar alterações</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Import Presentation & Backup -->
+  <div id="dataModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto p-4 space-y-4">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+        <div>
+          <h3 class="text-base font-bold">Importar Apresentações & Backup</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Suba diferenciais das apresentações Colormaq ou salve seus dados de campo</p>
+        </div>
+        <button data-close="dataModal" type="button" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] cursor-pointer text-[var(--muted-foreground)]">✕</button>
+      </div>
+
+      <!-- Import Colormaq Presentation Text -->
+      <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Importar de Apresentação Colormaq (PDF / PPT / Texto)</h4>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Escolha o modelo Colormaq e cole os tópicos da sua apresentação oficial (cada linha vira um diferencial/argumento salvo no modelo):
+        </p>
+        <select id="importTargetModel" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs"></select>
+        <textarea id="importPresentationText" rows="4" placeholder="Cole aqui os pontos da apresentação da Colormaq, um por linha...&#10;Ex: Motor WEG de alta durabilidade com 50 anos de tradição&#10;Ex: Único com 16 programas e consumo de apenas 150L" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <span id="importFeedback" class="text-xs text-[var(--success)]"></span>
+          <button id="btnImportPresentation" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+            Adicionar ao modelo
+          </button>
+        </div>
+      </div>
+
+      <!-- Export / Import Backup -->
+      <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5">
+        <h4 class="text-xs font-bold uppercase tracking-wider">Backup & Planilha</h4>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnExportJson" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold hover:opacity-80 cursor-pointer">
+            Baixar Backup (.json)
+          </button>
+          <button id="btnExportCsv" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold hover:opacity-80 cursor-pointer">
+            Exportar Planilha (.csv)
+          </button>
+          <label class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold hover:bg-[var(--secondary)] cursor-pointer">
+            Restaurar Backup (.json)
+            <input id="inputImportJson" type="file" accept=".json" class="sr-only" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Refresh Reference while keeping field data -->
+      <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs">
+          <div class="font-semibold">Atualizar catálogo base (mantendo pesquisa de campo)</div>
+          <div class="text-[var(--muted-foreground)]">Restaura fichas e preços de internet padrão sem apagar seus preços de loja física nem anotações.</div>
+        </div>
+        <button id="btnResetRefOnly" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-semibold hover:bg-[var(--secondary)] cursor-pointer shrink-0">
+          Restaurar base
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // BASE DE DADOS OFICIAL COLORMAQ & CONCORRENTES (REFERÊNCIA 2026)
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'lavadoras', label: 'Lavadoras Automáticas', metricLabel: 'Centrifugação / Cesto' },
+      { id: 'tanquinhos', label: 'Tanquinhos', metricLabel: 'Programas / Molhos' },
+      { id: 'centrifugas', label: 'Centrífugas', metricLabel: 'Rotação / Cesto' },
+      { id: 'airfryer', label: 'Air Fryer', metricLabel: 'Painel / Cesto' },
+      { id: 'agua', label: 'Bebedouros & Purificadores', metricLabel: 'Refrigeração / Reservatório' },
+      { id: 'ar', label: 'Ar-Condicionado', metricLabel: 'Serpentina / Gás / Recursos' },
+      { id: 'lavaseca', label: 'vs. Lava e Seca / Secadoras', metricLabel: 'Secagem / Rotação' }
+    ];
+
+    const KNOWN_BRANDS = [
+      'Colormaq', 'Electrolux', 'Brastemp', 'Consul', 'Midea', 'Philco',
+      'Mondial', 'Britânia', 'LG', 'Samsung', 'Panasonic', 'Mueller',
+      'Suggar', 'Esmaltec', 'IBBL', 'Elgin', 'Gree', 'Wanke'
+    ];
+
+    const INITIAL_PRODUCTS = [
+      // ==================== 1. LAVADORAS AUTOMÁTICAS ====================
+      {
+        id: 'cm-lca12', isColormaq: true, category: 'lavadoras', brand: 'Colormaq',
+        model: 'Lavadora Colormaq 12kg (LCA12)', code: 'LCA12',
+        capacityNum: 12, capacityLabel: '12kg',
+        webPrice: 1599, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Motor WEG · 600W', powerNum: 600,
+        consumption: '135L água · 0,36 kWh', consumptionWater: 135, consumptionEnergy: 0.36,
+        extraMetric: '730 RPM · Agitação', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '101 × 59 × 66 cm', rating: 4.6, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Motor WEG robusto e fácil manutenção', 'Sistema antimanchas', 'Reaproveitamento de água', 'Centrifugação extra Classe A', 'Filtro duplo de fiapos'],
+        complaints: ['Cesto em polipropileno (não é inox)', 'Painel mais simples comparado a modelos digitais caros'],
+        customPros: [],
+        customObjections: [
+          { trigger: 'O concorrente tem cesto de inox', counter: 'O cesto de polipropileno da Colormaq não enferruja nunca, não puxa fio de roupa delicada e permite entregar o mesmo desempenho de lavagem economizando R$ 250 a R$ 500 na compra.' }
+        ]
+      },
+      {
+        id: 'cm-lca14', isColormaq: true, category: 'lavadoras', brand: 'Colormaq',
+        model: 'Lavadora Colormaq 14kg (LCA14)', code: 'LCA14',
+        capacityNum: 14, capacityLabel: '14kg',
+        webPrice: 1799, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Motor WEG · 750W', powerNum: 750,
+        consumption: '150L água · 0,41 kWh', consumptionWater: 150, consumptionEnergy: 0.41,
+        extraMetric: '730 RPM · 16 programas', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '103,1 × 59 × 65 cm', rating: 4.6, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['16 programas (Edredom, Tênis, Bebê, Limpeza Cesto)', 'Modo Turbo Lavagem', 'Motor WEG 750W', 'Centrifugação Classe A (730 RPM)', 'Painel digital + analógico', 'Compacta (59cm largura)'],
+        complaints: ['Cesto em polipropileno', 'Menos flexibilidade de pular etapas em alguns programas segundo usuários acostumados à versão antiga'],
+        customPros: [],
+        customObjections: [
+          { trigger: 'A Electrolux ou Brastemp tem mais nome', counter: 'A Colormaq tem 50 anos de mercado, Selo RA1000 (8,4) no Reclame Aqui — acima de Consul e Brastemp —, usa motor WEG brasileiro de 750W e já vem com 16 programas (inclusive Edredom e Tênis) custando bem menos.' }
+        ]
+      },
+      {
+        id: 'cm-lca15', isColormaq: true, category: 'lavadoras', brand: 'Colormaq',
+        model: 'Lavadora Colormaq 15kg (LCA15)', code: 'LCA15',
+        capacityNum: 15, capacityLabel: '15kg',
+        webPrice: 1999, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Motor WEG · 860W', powerNum: 860,
+        consumption: '155L água · 0,44 kWh', consumptionWater: 155, consumptionEnergy: 0.44,
+        extraMetric: '730 RPM · Turbo Lavagem', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '103,1 × 59 × 66 cm', rating: 4.6, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Motor WEG potente de 860W', 'Filtro duplo de fiapos', 'Sistema antimanchas', 'Multidispenser completo', 'Turbo Lavagem + Centrifugação Extra A'],
+        complaints: ['9 programas (menos programas nomeados que a LCA14)', 'Cesto em polipropileno'],
+        customPros: [],
+        customObjections: [
+          { trigger: 'Consul/Electrolux 15kg tem mais programas', counter: 'Na prática, 90% das casas usam 3 ou 4 ciclos. Aqui a Colormaq entrega motor WEG de 860W, menor consumo de água (155L vs 160–178L) e centrifugação mais rápida (730 RPM vs 630 RPM da Electrolux LED15).' }
+        ]
+      },
+      {
+        id: 'cm-lca18', isColormaq: true, category: 'lavadoras', brand: 'Colormaq',
+        model: 'Lavadora Colormaq 18kg (LCA18)', code: 'LCA18',
+        capacityNum: 18, capacityLabel: '18kg',
+        webPrice: 2075, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Motor WEG Alta Potência', powerNum: 860,
+        consumption: '150L água · 0,50 kWh', consumptionWater: 150, consumptionEnergy: 0.50,
+        extraMetric: '730 RPM · Centrifugação A', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '103,1 × 68,1 × 70,7 cm', rating: 4.5, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['18kg reais pelo preço de 14/15kg da concorrência', 'Apenas 150L de água/ciclo (excelente p/ 18kg)', 'Turbo Lavagem + Duplo Enxágue', 'Reutilização de água + Retentor de objetos', 'Eficiência A em energia e centrifugação'],
+        complaints: ['Gabinete mais largo (68,1 cm — confirmar espaço na lavanderia do cliente)', 'Não é motor Inverter'],
+        customPros: [],
+        customObjections: [
+          { trigger: 'Electrolux LEI18 é Inverter', counter: 'A LEI18 custa em média R$ 700+ a mais. A diferença na conta de luz é de poucos reais por mês — leva mais de 8 anos para pagar a diferença, além de placas inverter serem bem mais caras fora da garantia.' }
+        ]
+      },
+      // Concorrentes Lavadoras
+      {
+        id: 'comp-cwh12', isColormaq: false, category: 'lavadoras', brand: 'Consul',
+        model: 'Consul CWH12BB 12kg', code: 'CWH12BB',
+        capacityNum: 12, capacityLabel: '12kg',
+        webPrice: 1849, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Convencional · 450W', powerNum: 450,
+        consumption: '140L água · 0,37 kWh', consumptionWater: 140, consumptionEnergy: 0.37,
+        extraMetric: '750 RPM · Cesto Inox', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '101 × 58 × 60 cm', rating: 4.7, raScore: 7.8, raSeal: 'Bom',
+        highlights: ['Dosagem Econômica (copo medidor)', '16 programas', 'Cesto Inox', 'Ciclo Edredom'],
+        complaints: ['Relatos frequentes de placa eletrônica queimando após 1–2 anos', 'Ruído elevado na centrifugação', 'Reclame Aqui abaixo da Colormaq (7,8 vs 8,4 RA1000)']
+      },
+      {
+        id: 'comp-bwk12', isColormaq: false, category: 'lavadoras', brand: 'Brastemp',
+        model: 'Brastemp BWK12AB 12kg', code: 'BWK12AB',
+        capacityNum: 12, capacityLabel: '12kg',
+        webPrice: 2149, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Convencional · 480W', powerNum: 480,
+        consumption: '146L água · 0,37 kWh', consumptionWater: 146, consumptionEnergy: 0.37,
+        extraMetric: '755 RPM · Cesto Inox', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '106 × 63 × 71 cm', rating: 4.7, raScore: 7.7, raSeal: 'Bom',
+        highlights: ['Ciclo Tira Manchas Advanced', 'Ciclo Antibolinha', 'Cesto Inox'],
+        complaints: ['Preço bem mais alto na categoria 12kg', 'Peças e visita técnica fora da garantia são caras', 'Consumo de água maior (146L) que a Colormaq 12kg']
+      },
+      {
+        id: 'comp-pan12', isColormaq: false, category: 'lavadoras', brand: 'Panasonic',
+        model: 'Panasonic NA-F120B1W 12kg', code: 'NA-F120B1W',
+        capacityNum: 12, capacityLabel: '12kg',
+        webPrice: 2099, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Sistema Ciclone (sem agitador)', powerNum: 420,
+        consumption: '95L água · 0,32 kWh', consumptionWater: 95, consumptionEnergy: 0.32,
+        extraMetric: '700 RPM · Cesto Inox', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '103,5 × 60 × 69 cm', rating: 4.7, raScore: 8.0, raSeal: 'Ótimo',
+        highlights: ['Menor consumo de água da categoria (95L)', 'Sem agitador central (não danifica roupas)', 'Função Vanish'],
+        complaints: ['Rede de assistência técnica menor no interior', 'Peças importadas demoram mais e custam caro', 'Clientes relatam que em roupa muito suja o sistema sem agitador bate menos forte']
+      },
+      {
+        id: 'comp-midea13', isColormaq: false, category: 'lavadoras', brand: 'Midea',
+        model: 'Midea Wave Agitator 13kg', code: 'MA512W130',
+        capacityNum: 13, capacityLabel: '13kg',
+        webPrice: 1899, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Wave Agitator · 520W', powerNum: 520,
+        consumption: '154L água · 0,39 kWh', consumptionWater: 154, consumptionEnergy: 0.39,
+        extraMetric: '700 RPM · Cesto Inox', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '101 × 60,5 × 65 cm', rating: 4.7, raScore: 8.2, raSeal: 'Ótimo',
+        highlights: ['13 programas + Timer digital', 'Power Mix Dispenser', 'Cesto Inox'],
+        complaints: ['Consome mais água (154L) mesmo tendo menos capacidade que a Colormaq 14kg', 'Menos postos de peças em cidades menores']
+      },
+      {
+        id: 'comp-led14', isColormaq: false, category: 'lavadoras', brand: 'Electrolux',
+        model: 'Electrolux LED14 Essential Care 14kg', code: 'LED14',
+        capacityNum: 14, capacityLabel: '14kg',
+        webPrice: 2049, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Convencional · 550W', powerNum: 550,
+        consumption: '154L água · 0,43 kWh', consumptionWater: 154, consumptionEnergy: 0.43,
+        extraMetric: '630 RPM · Cesto Inox', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '105,2 × 59,1 × 66,5 cm', rating: 4.7, raScore: 8.1, raSeal: 'Ótimo',
+        highlights: ['Dispenser Jet&Clean (autolimpante)', 'Ultra Filter pega fiapos', 'Cesto Inox', '11 programas'],
+        complaints: ['Centrifugação mais fraca (630 RPM vs 730 RPM Colormaq — roupas saem mais úmidas)', 'Apenas 11 programas vs 16 da Colormaq 14kg', 'Queixas sobre vazamento no dispenser Jet&Clean e barulho no atuador']
+      },
+      {
+        id: 'comp-bwk14', isColormaq: false, category: 'lavadoras', brand: 'Brastemp',
+        model: 'Brastemp BWK14AB 14kg', code: 'BWK14AB',
+        capacityNum: 14, capacityLabel: '14kg',
+        webPrice: 2299, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Convencional · 560W', powerNum: 560,
+        consumption: '165L água · 0,44 kWh', consumptionWater: 165, consumptionEnergy: 0.44,
+        extraMetric: '755 RPM · Cesto Inox', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '106 × 63 × 71 cm', rating: 4.7, raScore: 7.7, raSeal: 'Bom',
+        highlights: ['Tira Manchas Advanced', 'Ciclo Antibolinha e Pet', 'Cesto Inox', '12 programas'],
+        complaints: ['R$ 500 mais cara que a Colormaq 14kg', 'Gasta mais água (165L vs 150L)', 'Reclamações sobre desbalanceamento/bater o cesto na centrifugação']
+      },
+      {
+        id: 'comp-pan14', isColormaq: false, category: 'lavadoras', brand: 'Panasonic',
+        model: 'Panasonic NA-F140B1W 14kg', code: 'NA-F140B1W',
+        capacityNum: 14, capacityLabel: '14kg',
+        webPrice: 2249, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Sistema Ciclone (sem agitador)', powerNum: 480,
+        consumption: '125L água · 0,39 kWh', consumptionWater: 125, consumptionEnergy: 0.39,
+        extraMetric: '700 RPM · Cesto Inox', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '105 × 60 × 69 cm', rating: 4.7, raScore: 8.0, raSeal: 'Ótimo',
+        highlights: ['Econômica em água (125L)', 'Função Vanish', 'Sem agitador central'],
+        complaints: ['Apenas 9 programas vs 16 da Colormaq 14kg', 'Preço elevado (+R$ 450)', 'Assistência e peças menos capilarizadas fora de capitais']
+      },
+      {
+        id: 'comp-cwh15', isColormaq: false, category: 'lavadoras', brand: 'Consul',
+        model: 'Consul CWH15AB 15kg', code: 'CWH15AB',
+        capacityNum: 15, capacityLabel: '15kg',
+        webPrice: 2149, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Convencional · 550W', powerNum: 550,
+        consumption: '168L água · 0,47 kWh', consumptionWater: 168, consumptionEnergy: 0.47,
+        extraMetric: '750 RPM · Cesto Inox', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '101 × 62 × 66 cm', rating: 4.7, raScore: 7.8, raSeal: 'Bom',
+        highlights: ['16 programas', 'Dosagem Econômica', 'Cesto Inox', 'Ciclo Edredom'],
+        complaints: ['Consome mais água (168L vs 155L) e energia (0,47 vs 0,44 kWh)', 'Reclame Aqui 7,8 vs 8,4 da Colormaq', 'Queixas de ferrugem no gabinete em ambientes úmidos']
+      },
+      {
+        id: 'comp-led15', isColormaq: false, category: 'lavadoras', brand: 'Electrolux',
+        model: 'Electrolux LED15 Essential Care 15kg', code: 'LED15',
+        capacityNum: 15, capacityLabel: '15kg',
+        webPrice: 2199, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Convencional · 560W', powerNum: 560,
+        consumption: '160L água · 0,46 kWh', consumptionWater: 160, consumptionEnergy: 0.46,
+        extraMetric: '630 RPM · Cesto Inox', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '105,2 × 66,2 × 72,4 cm', rating: 4.7, raScore: 8.1, raSeal: 'Ótimo',
+        highlights: ['Jet&Clean', 'Ultra Filter', 'Cesto Inox', 'Silenciosa'],
+        complaints: ['Centrifugação de 630 RPM (menor que os 730 RPM da Colormaq)', 'Não possui dispenser dedicado de alvejante', 'Mais larga e profunda (66,2 × 72,4 cm)']
+      },
+      {
+        id: 'comp-bwf15', isColormaq: false, category: 'lavadoras', brand: 'Brastemp',
+        model: 'Brastemp BWF15AB 15kg', code: 'BWF15AB',
+        capacityNum: 15, capacityLabel: '15kg',
+        webPrice: 2499, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Smart Sensor · 600W', powerNum: 600,
+        consumption: '178L água · 0,46 kWh', consumptionWater: 178, consumptionEnergy: 0.46,
+        extraMetric: '755 RPM · Cesto Inox', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '107 × 66 × 73 cm', rating: 4.7, raScore: 7.7, raSeal: 'Bom',
+        highlights: ['Tira Manchas Advanced', 'Design moderno', 'Cesto Inox'],
+        complaints: ['Um dos maiores consumos de água da categoria (178L/ciclo)', 'R$ 500 mais cara que a Colormaq 15kg', 'Manutenção cara fora da garantia']
+      },
+      {
+        id: 'comp-midea16', isColormaq: false, category: 'lavadoras', brand: 'Midea',
+        model: 'Midea Wave Agitator 16kg', code: 'MA512W160',
+        capacityNum: 16, capacityLabel: '16kg',
+        webPrice: 2199, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Wave Agitator · 580W', powerNum: 580,
+        consumption: '172L água · 0,48 kWh', consumptionWater: 172, consumptionEnergy: 0.48,
+        extraMetric: '700 RPM · Cesto Inox', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '104 × 63 × 67 cm', rating: 4.6, raScore: 8.2, raSeal: 'Ótimo',
+        highlights: ['13 programas', 'Timer digital', 'Cesto Inox'],
+        complaints: ['Consumo de água alto (172L)', 'Centrifugação de 700 RPM']
+      },
+      {
+        id: 'comp-cwk18', isColormaq: false, category: 'lavadoras', brand: 'Consul',
+        model: 'Consul CWK18AB 18kg', code: 'CWK18AB',
+        capacityNum: 18, capacityLabel: '18kg',
+        webPrice: 2549, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Convencional · 620W', powerNum: 620,
+        consumption: '192L água · 0,53 kWh', consumptionWater: 192, consumptionEnergy: 0.53,
+        extraMetric: '750 RPM · Cesto Inox', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '102 × 66 × 73 cm', rating: 4.7, raScore: 7.8, raSeal: 'Bom',
+        highlights: ['Modo Eco', 'Dosagem Econômica', '16 programas', 'Cesto Inox'],
+        complaints: ['Gasta 42L de água a mais por ciclo (192L vs 150L Colormaq)', 'R$ 470+ mais cara que a Colormaq 18kg', 'Pós-venda com nota inferior no Reclame Aqui']
+      },
+      {
+        id: 'comp-lei18', isColormaq: false, category: 'lavadoras', brand: 'Electrolux',
+        model: 'Electrolux LEI18 Inverter 18kg', code: 'LEI18',
+        capacityNum: 18, capacityLabel: '18kg',
+        webPrice: 2799, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Motor Inverter (10a gar. motor)', powerNum: 650,
+        consumption: '185L água · 0,42 kWh', consumptionWater: 185, consumptionEnergy: 0.42,
+        extraMetric: '660 RPM · Cesto Inox', procel: 'A', warranty: '12m (+10a motor)', voltage: '127V ou 220V',
+        dimensions: '105,2 × 66,2 × 72,4 cm', rating: 4.8, raScore: 8.1, raSeal: 'Ótimo',
+        highlights: ['Motor Inverter silencioso', '10 anos garantia no motor', 'Jet&Clean', 'Cesto Inox'],
+        complaints: ['Preço bem alto (~R$ 720 acima da Colormaq 18kg)', 'Centrifugação de apenas 660 RPM (vs 730 RPM Colormaq)', 'Placa inverter tem conserto caríssimo fora da garantia']
+      },
+
+      // ==================== 2. TANQUINHOS ====================
+      {
+        id: 'cm-tanq6', isColormaq: true, category: 'tanquinhos', brand: 'Colormaq',
+        model: 'Tanquinho Colormaq EcoMax 6kg Sustentável', code: 'LCS6',
+        capacityNum: 6, capacityLabel: '6kg',
+        webPrice: 479, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '250W · Batedor lateral', powerNum: 250,
+        consumption: '85L água · 0,08 kWh', consumptionWater: 85, consumptionEnergy: 0.08,
+        extraMetric: '6 programas · 3 molhos', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '88 × 49 × 52 cm', rating: 4.7, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['1º eletrodoméstico nacional sustentável (parceria Braskem)', 'Compacto para apto/kitnet', '3 intervalos de molho', 'Desligamento automático'],
+        complaints: ['Não lava edredom (focado em solteiros/casais ou panos de chão)']
+      },
+      {
+        id: 'cm-tanq10', isColormaq: true, category: 'tanquinhos', brand: 'Colormaq',
+        model: 'Tanquinho Colormaq EcoMax 10kg (LCS10)', code: 'LCS10',
+        capacityNum: 10, capacityLabel: '10kg',
+        webPrice: 599, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '350W · Turbilhonamento', powerNum: 350,
+        consumption: '122L água · 0,11 kWh', consumptionWater: 122, consumptionEnergy: 0.11,
+        extraMetric: '6 programas · 3 molhos · 28min', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '94 × 49,5 × 55,5 cm', rating: 4.8, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Marca líder e sinônimo de tanquinho no Brasil', 'Saída de água pelo botão no painel (não precisa abaixar mangueira)', '3 molhos automáticos', 'Filtro de fiapos + Retentor de objetos'],
+        complaints: ['Saída por gravidade exige ralo próximo']
+      },
+      {
+        id: 'cm-tanq13', isColormaq: true, category: 'tanquinhos', brand: 'Colormaq',
+        model: 'Tanquinho Colormaq EcoMax 13kg', code: 'LCS13',
+        capacityNum: 13, capacityLabel: '13kg',
+        webPrice: 619, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '380W · Batedor gigante', powerNum: 380,
+        consumption: '142L água · 0,13 kWh', consumptionWater: 142, consumptionEnergy: 0.13,
+        extraMetric: '7 programas · 3 molhos', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '95 × 53 × 58 cm', rating: 4.8, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['7 programas + 3 molhos', 'Batedor gigante no fundo', 'Excelente custo-benefício (pouca diferença p/ 10kg)', 'Reaproveitamento de água + Filtro fiapos'],
+        complaints: ['Não possui bomba de drenagem elétrica (drenagem por gravidade no painel)']
+      },
+      {
+        id: 'cm-tanq15', isColormaq: true, category: 'tanquinhos', brand: 'Colormaq',
+        model: 'Tanquinho Colormaq EcoMax 15kg', code: 'LCS15',
+        capacityNum: 15, capacityLabel: '15kg',
+        webPrice: 629, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '450W · Turbilhonamento', powerNum: 450,
+        consumption: '158L água · 0,15 kWh', consumptionWater: 158, consumptionEnergy: 0.15,
+        extraMetric: '6 programas · Lava Edredom', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '96 × 55 × 59,5 cm', rating: 4.8, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Motor potente de 450W (bate pesado sem engasgar)', 'Lava edredom casal', 'Consumo de água bem menor que Wanke 15kg (158L vs 190L)', 'Opções Branco e Prata'],
+        complaints: ['Não centrifuga (oferecer combo com Centrífuga Colormaq 12kg!)']
+      },
+      {
+        id: 'cm-tanq20', isColormaq: true, category: 'tanquinhos', brand: 'Colormaq',
+        model: 'Tanquinho Colormaq EcoMax 20kg (LCS20)', code: 'LCS20',
+        capacityNum: 20, capacityLabel: '20kg',
+        webPrice: 699, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '380W · Batedor no fundo', powerNum: 380,
+        consumption: '185L água · 0,16 kWh', consumptionWater: 185, consumptionEnergy: 0.16,
+        extraMetric: '6 prog · 2 molhos · 28min', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '96,5 × 55 × 60 cm', rating: 4.8, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Super capacidade 20kg família grande', 'Preço bem abaixo de Suggar/Mueller/Wanke 20kg', 'Cores exclusivas (Branco, Prata e Rosa Color Dream)', 'Saída de água facilitada pelo botão no painel'],
+        complaints: ['Potência nominal 380W (menor no papel que Wanke 540W, mas batedor otimizado e menor gasto de energia)', 'Manual indica evitar edredom muito pesado king'],
+        customObjections: [
+          { trigger: 'O Wanke 20kg tem 540W e o Suggar tem 480W', counter: 'Mais watts significa mais consumo na conta de luz. O Colormaq 20kg usa batedor de fundo de alta eficiência com 380W, entrega lavagem pesada com selo A, custa R$ 100 a R$ 150 a menos e tem pós-venda RA1000.' }
+        ]
+      },
+      // Concorrentes Tanquinhos
+      {
+        id: 'comp-sug10', isColormaq: false, category: 'tanquinhos', brand: 'Suggar',
+        model: 'Suggar Lavamax Eco 10kg (LE1001)', code: 'LE1001',
+        capacityNum: 10, capacityLabel: '10kg',
+        webPrice: 589, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '380W · Turbilhonamento', powerNum: 380,
+        consumption: '128L água · 0,12 kWh', consumptionWater: 128, consumptionEnergy: 0.12,
+        extraMetric: '6 programas · 3 molhos', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '96,1 × 49,8 × 54 cm', rating: 4.7, raScore: 7.9, raSeal: 'Bom',
+        highlights: ['3 níveis de água', 'Dispenser sabão/amaciante', 'Motor 380W'],
+        complaints: ['Drenagem exige abaixar a mangueira manualmente (não tem botão de escoamento no painel)', 'Relatos de vazamento no retentor após meses de uso intenso']
+      },
+      {
+        id: 'comp-mue10', isColormaq: false, category: 'tanquinhos', brand: 'Mueller',
+        model: 'Mueller Family Lite 10kg', code: 'Family Lite 10',
+        capacityNum: 10, capacityLabel: '10kg',
+        webPrice: 619, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '350W · Turbilhonamento', powerNum: 350,
+        consumption: '130L água · 0,12 kWh', consumptionWater: 130, consumptionEnergy: 0.12,
+        extraMetric: '6 programas · 2 molhos', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '96 × 54,5 × 66 cm', rating: 4.7, raScore: 8.1, raSeal: 'Ótimo',
+        highlights: ['Acabamento firme', 'Filtro de fiapos'],
+        complaints: ['Apenas 2 molhos (vs 3 do Colormaq)', 'Mais profundo (ocupa mais espaço na lavanderia)', 'Mais caro que Colormaq 10kg']
+      },
+      {
+        id: 'comp-sug15', isColormaq: false, category: 'tanquinhos', brand: 'Suggar',
+        model: 'Suggar Lavamax Eco 15kg (LE1501)', code: 'LE1501',
+        capacityNum: 15, capacityLabel: '15kg',
+        webPrice: 679, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '430W · Turbilhonamento', powerNum: 430,
+        consumption: '165L água · 0,16 kWh', consumptionWater: 165, consumptionEnergy: 0.16,
+        extraMetric: '6 programas · 3 molhos', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '96,1 × 55,6 × 59,6 cm', rating: 4.7, raScore: 7.9, raSeal: 'Bom',
+        highlights: ['3 molhos', 'Filtro cata-fiapos', 'Boa reputação'],
+        complaints: ['Motor 430W (menor que os 450W do Colormaq 15kg)', 'Mais caro que Colormaq 15kg', 'Mangueira de escoamento manual (sem botão no painel)']
+      },
+      {
+        id: 'comp-wan15', isColormaq: false, category: 'tanquinhos', brand: 'Wanke',
+        model: 'Wanke Premium 15kg', code: 'LWBE150',
+        capacityNum: 15, capacityLabel: '15kg',
+        webPrice: 699, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '420W · Motor WEG', powerNum: 420,
+        consumption: '190L água · 0,20 kWh', consumptionWater: 190, consumptionEnergy: 0.20,
+        extraMetric: '10 programas · Lava Edredom', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '94 × 58 × 55 cm', rating: 4.6, raScore: 7.6, raSeal: 'Bom',
+        highlights: ['Motor WEG', '10 programas', 'Lava edredom'],
+        complaints: ['Consome muita água (190L vs 158L Colormaq) e mais energia (0,20 vs 0,15 kWh)', 'Reclame Aqui mais baixo (7,6)', 'Mais caro que Colormaq 15kg']
+      },
+      {
+        id: 'comp-bri15', isColormaq: false, category: 'tanquinhos', brand: 'Britânia',
+        model: 'Britânia BLR15B 15kg', code: 'BLR15B',
+        capacityNum: 15, capacityLabel: '15kg',
+        webPrice: 659, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '420W · Turbilhonamento', powerNum: 420,
+        consumption: '166L água · 0,17 kWh', consumptionWater: 166, consumptionEnergy: 0.17,
+        extraMetric: '7 programas · 2 molhos', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '94 × 54 × 58 cm', rating: 4.5, raScore: 7.4, raSeal: 'Bom',
+        highlights: ['7 programas', 'Design clean'],
+        complaints: ['Plástico do gabinete avaliado como mais fino', 'Assistência técnica com mais reclamações (RA 7,4)', 'Motor 420W (menor que Colormaq 450W)']
+      },
+      {
+        id: 'comp-sug20', isColormaq: false, category: 'tanquinhos', brand: 'Suggar',
+        model: 'Suggar Lavamax Eco 20kg (LE2001)', code: 'LE2001',
+        capacityNum: 20, capacityLabel: '20kg',
+        webPrice: 789, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '480W · Turbilhonamento', powerNum: 480,
+        consumption: '198L água · 0,21 kWh', consumptionWater: 198, consumptionEnergy: 0.21,
+        extraMetric: '6 programas · 3 molhos', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '96,1 × 55,6 × 59,6 cm', rating: 4.7, raScore: 7.9, raSeal: 'Bom',
+        highlights: ['480W de potência', '3 molhos', '3 níveis de água'],
+        complaints: ['R$ 90+ mais caro que Colormaq 20kg', 'Sem botão de escoamento no painel', 'Consome mais energia e água por ciclo']
+      },
+      {
+        id: 'comp-mue20', isColormaq: false, category: 'tanquinhos', brand: 'Mueller',
+        model: 'Mueller Big 20kg', code: 'Big 20kg',
+        capacityNum: 20, capacityLabel: '20kg',
+        webPrice: 849, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '450W · Turbilhonamento', powerNum: 450,
+        consumption: '192L água · 0,19 kWh', consumptionWater: 192, consumptionEnergy: 0.19,
+        extraMetric: '6 programas · 3 molhos', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '96 × 57 × 64 cm', rating: 4.7, raScore: 8.1, raSeal: 'Ótimo',
+        highlights: ['Drenagem no painel', 'Dispenser de sabão e amaciante', 'Robusto'],
+        complaints: ['R$ 150 mais caro que Colormaq 20kg', 'Ocupa mais espaço de profundidade']
+      },
+      {
+        id: 'comp-wan20', isColormaq: false, category: 'tanquinhos', brand: 'Wanke',
+        model: 'Wanke Premium 20kg', code: 'Premium 20',
+        capacityNum: 20, capacityLabel: '20kg',
+        webPrice: 829, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '540W · Motor WEG', powerNum: 540,
+        consumption: '205L água · 0,23 kWh', consumptionWater: 205, consumptionEnergy: 0.23,
+        extraMetric: '10 programas · Lava Edredom', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '96 × 58 × 58 cm', rating: 4.6, raScore: 7.6, raSeal: 'Bom',
+        highlights: ['540W com Motor WEG', '10 programas'],
+        complaints: ['R$ 130 mais caro que Colormaq 20kg', 'Maior consumo de água e luz da turma', 'Reclame Aqui 7,6']
+      },
+
+      // ==================== 3. CENTRÍFUGAS ====================
+      {
+        id: 'cm-cent12', isColormaq: true, category: 'centrifugas', brand: 'Colormaq',
+        model: 'Centrífuga Colormaq 12kg Inox', code: 'CENT 12kg',
+        capacityNum: 12, capacityLabel: '12kg',
+        webPrice: 549, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '140W (137W/142W)', powerNum: 140,
+        consumption: '0,035 kWh/ciclo', consumptionWater: 0, consumptionEnergy: 0.035,
+        extraMetric: '1.600 RPM · Cesto Inox', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '70 × 42,5 × 47,5 cm', rating: 4.8, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Cesto em Aço Inox', 'Muito silenciosa e estável (não fica andando no piso)', 'Abertura automática + Trava de segurança', 'Grade protetora de roupas + Puxador lateral', 'Extrai ~70% da água em 5 min com baixíssimo consumo'],
+        complaints: ['Capacidade 12kg molhada (4kg seca) — menor que modelos de 15kg (5kg seca)'],
+        customObjections: [
+          { trigger: 'A Suggar / Britânia / Mueller é de 15kg', counter: 'Na prática, 12kg molhada equivale a 4kg seca e 15kg equivale a 5kg seca — a diferença é apenas 1kg de roupa seca (cerca de 2 toalhas), mas a Colormaq é elogiada por ser super silenciosa, estável, ter cesto inox, custar menos e contar com suporte RA1000.' }
+        ]
+      },
+      {
+        id: 'comp-mue-fit12', isColormaq: false, category: 'centrifugas', brand: 'Mueller',
+        model: 'Mueller Fit 12,6kg Inox', code: 'Fit 12,6kg',
+        capacityNum: 12.6, capacityLabel: '12,6kg',
+        webPrice: 589, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '180W', powerNum: 180,
+        consumption: '0,045 kWh/ciclo', consumptionWater: 0, consumptionEnergy: 0.045,
+        extraMetric: '1.720 RPM · Cesto Inox', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '73 × 42 × 42 cm', rating: 4.7, raScore: 8.1, raSeal: 'Ótimo',
+        highlights: ['1.720 RPM', 'Cesto Inox', 'Compacta'],
+        complaints: ['Mais cara que a Colormaq 12kg', 'Sem timer automático nesta versão básica (precisa desligar na alavanca)']
+      },
+      {
+        id: 'comp-sug-giro15', isColormaq: false, category: 'centrifugas', brand: 'Suggar',
+        model: 'Suggar Giromax 15kg (CT1501)', code: 'CT1501BR',
+        capacityNum: 15, capacityLabel: '15kg',
+        webPrice: 619, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '180W', powerNum: 180,
+        consumption: '0,048 kWh/ciclo', consumptionWater: 0, consumptionEnergy: 0.048,
+        extraMetric: '1.750 RPM · Timer 5 min', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '74,5 × 43,2 × 43,2 cm', rating: 4.7, raScore: 7.9, raSeal: 'Bom',
+        highlights: ['15kg molhada (5kg seca)', '1.750 RPM', 'Timer de 5 min'],
+        complaints: ['Mais cara que Colormaq', 'Relatos frequentes de trepidação forte se a roupa não ficar perfeitamente distribuída', 'Tampa/trava plástica sensível segundo avaliações']
+      },
+      {
+        id: 'comp-bri-bcr15', isColormaq: false, category: 'centrifugas', brand: 'Britânia',
+        model: 'Britânia BCR15B 15kg Inox', code: 'BCR15B',
+        capacityNum: 15, capacityLabel: '15kg',
+        webPrice: 599, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '180W', powerNum: 180,
+        consumption: '0,047 kWh/ciclo', consumptionWater: 0, consumptionEnergy: 0.047,
+        extraMetric: '1.650 RPM · Timer 5 min', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '74 × 43 × 43 cm', rating: 4.5, raScore: 7.4, raSeal: 'Bom',
+        highlights: ['15kg molhada', 'Cesto Inox', 'Timer 5 min'],
+        complaints: ['Mais relatos de barulho e vibração excessiva', 'Reclame Aqui 7,4 (bem abaixo dos 8,4 da Colormaq)', 'Trava da tampa pode travar após o uso']
+      },
+      {
+        id: 'comp-wan-cent15', isColormaq: false, category: 'centrifugas', brand: 'Wanke',
+        model: 'Wanke Premium Plus 15kg', code: 'Premium 15',
+        capacityNum: 15, capacityLabel: '15kg',
+        webPrice: 639, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '175W', powerNum: 175,
+        consumption: '0,044 kWh/ciclo', consumptionWater: 0, consumptionEnergy: 0.044,
+        extraMetric: '1.720 RPM · Timer', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '74 × 43 × 43 cm', rating: 4.6, raScore: 7.6, raSeal: 'Bom',
+        highlights: ['15kg molhada', 'Timer', 'Trava de segurança'],
+        complaints: ['Preço bem mais alto (~R$ 90 acima)', 'Assistência técnica com menos cobertura']
+      },
+
+      // ==================== 4. AIR FRYER ====================
+      {
+        id: 'cm-af6', isColormaq: true, category: 'airfryer', brand: 'Colormaq',
+        model: 'Air Fryer Colormaq 6L Painel Digital', code: 'AF 6L Digital',
+        capacityNum: 6, capacityLabel: '6L',
+        webPrice: 349, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '1.500W', powerNum: 1500,
+        consumption: '1,50 kWh (pot. máx)', consumptionWater: 0, consumptionEnergy: 1.5,
+        extraMetric: 'Painel Digital Touch · Preto/Creme', procel: 'N/A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '32 × 28 × 35 cm', rating: 4.7, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Painel Digital Touch pelo preço de analógica da concorrência', 'Capacidade família 6L', 'Opções de cor diferenciadas (Preto e Creme)', 'Antiaderente fácil limpeza + Desligamento automático', 'Pós-venda RA1000'],
+        complaints: ['Potência 1.500W (Mondial 6L tem 1.900W)', 'Linha mais recente (menos conhecida que Mondial na cozinha)'],
+        customObjections: [
+          { trigger: 'A Mondial 6L tem 1.900W e é mais forte', counter: 'A Mondial AFN-60 nessa faixa de preço é analógica (botão de girar), consome mais energia e frequentemente exige tomada 20A no 127V. A Colormaq 6L já vem com Painel Digital preciso, 1.500W equilibrados, custa menos e tem nota RA1000 (8,4 vs 7,6 da Mondial).' }
+        ]
+      },
+      {
+        id: 'cm-af8', isColormaq: true, category: 'airfryer', brand: 'Colormaq',
+        model: 'Air Fryer Colormaq 8L Digital / Slim Glass', code: 'AF0819 / 8L Glass',
+        capacityNum: 8, capacityLabel: '8L',
+        webPrice: 449, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '1.700W', powerNum: 1700,
+        consumption: '1,70 kWh (pot. máx)', consumptionWater: 0, consumptionEnergy: 1.7,
+        extraMetric: 'Digital Touch · Versão Visor Vidro', procel: 'N/A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '33 × 30 × 38 cm', rating: 4.7, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Super capacidade 8L com Painel Digital Touch', 'Versão Slim com Visor em Vidro (acompanha sem abrir e perder calor)', 'Acabamento All Black / Inox premium', '1.700W de potência', 'Preço muito competitivo frente a Mondial/Electrolux 8L'],
+        complaints: ['Potência 1.700W vs 1.900W da Mondial 8L', 'Marca nova em portáteis — cliente pode perguntar sobre durabilidade (rebater com 50 anos Colormaq + RA1000)'],
+        customObjections: [
+          { trigger: 'Nunca vi Air Fryer da Colormaq, será que dura?', counter: 'A Colormaq tem 50 anos no Brasil e selo RA1000 no Reclame Aqui (melhor pós-venda que Mondial, Britânia e Philco). E nessa 8L ela já entrega Painel Digital e Visor de Vidro pagando menos do que uma Mondial analógica.' }
+        ]
+      },
+      // Concorrentes Air Fryer
+      {
+        id: 'comp-mon6', isColormaq: false, category: 'airfryer', brand: 'Mondial',
+        model: 'Mondial Grand Family 6L (AFN-60)', code: 'AFN-60-RI',
+        capacityNum: 6, capacityLabel: '6L',
+        webPrice: 399, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '1.900W', powerNum: 1900,
+        consumption: '1,90 kWh (pot. máx)', consumptionWater: 0, consumptionEnergy: 1.9,
+        extraMetric: 'Analógica · Cesto Quadrado', procel: 'N/A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '32 × 30 × 35 cm', rating: 4.8, raScore: 7.6, raSeal: 'Bom',
+        highlights: ['Alta potência 1.900W', 'Cesto quadrado Duraflon', 'Muito popular'],
+        complaints: ['Painel analógico (botões giratórios menos precisos)', 'Queixas de antiaderente descascando após meses de uso', 'Exige tomada 20A em 127V e aquece bastante a carcaça']
+      },
+      {
+        id: 'comp-bri65', isColormaq: false, category: 'airfryer', brand: 'Britânia',
+        model: 'Britânia BAF65A 6,5L Redstone', code: 'BAF65A',
+        capacityNum: 6.5, capacityLabel: '6,5L',
+        webPrice: 369, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '1.700W', powerNum: 1700,
+        consumption: '1,70 kWh (pot. máx)', consumptionWater: 0, consumptionEnergy: 1.7,
+        extraMetric: 'Analógica · Revest. Redstone', procel: 'N/A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '33 × 29 × 35 cm', rating: 4.6, raScore: 7.4, raSeal: 'Bom',
+        highlights: ['Revestimento Redstone (nanocerâmica)', 'Cesto quadrado 6,5L'],
+        complaints: ['Painel analógico (não é digital)', 'Botão timer mecânico costuma falhar/travar segundo relatos', 'Reclame Aqui 7,4']
+      },
+      {
+        id: 'comp-mid6', isColormaq: false, category: 'airfryer', brand: 'Midea',
+        model: 'Midea Air Fryer Digital 6L', code: 'Midea 6L',
+        capacityNum: 6, capacityLabel: '6L',
+        webPrice: 479, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '1.700W', powerNum: 1700,
+        consumption: '1,70 kWh (pot. máx)', consumptionWater: 0, consumptionEnergy: 1.7,
+        extraMetric: 'Digital Touch · DualCyclone', procel: 'N/A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '32 × 29 × 37 cm', rating: 4.8, raScore: 8.2, raSeal: 'Ótimo',
+        highlights: ['Painel Digital', 'Cesto pode ir na lava-louças', 'Tecnologia DualCyclone'],
+        complaints: ['R$ 130 mais cara que a Colormaq 6L Digital (quase o preço da Colormaq 8L!)', 'Tomada 20A']
+      },
+      {
+        id: 'comp-ele5', isColormaq: false, category: 'airfryer', brand: 'Electrolux',
+        model: 'Electrolux Family EAF50 5L', code: 'EAF50',
+        capacityNum: 5, capacityLabel: '5L',
+        webPrice: 459, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '1.700W', powerNum: 1700,
+        consumption: '1,70 kWh (pot. máx)', consumptionWater: 0, consumptionEnergy: 1.7,
+        extraMetric: 'Analógica · 5L', procel: 'N/A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '33 × 31 × 38 cm', rating: 4.7, raScore: 8.1, raSeal: 'Ótimo',
+        highlights: ['Design sofisticado Grafite', 'Acabamento caprichado'],
+        complaints: ['Menor capacidade (5L) custando R$ 110 a mais que a Colormaq 6L Digital', 'Controle analógico']
+      },
+      {
+        id: 'comp-mon8', isColormaq: false, category: 'airfryer', brand: 'Mondial',
+        model: 'Mondial Grand Family 8L (AFN-80)', code: 'AFN-80-FB',
+        capacityNum: 8, capacityLabel: '8L',
+        webPrice: 499, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '1.900W', powerNum: 1900,
+        consumption: '1,90 kWh (pot. máx)', consumptionWater: 0, consumptionEnergy: 1.9,
+        extraMetric: 'Analógica · Cesto Quadrado', procel: 'N/A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '32,5 × 33 × 40 cm', rating: 4.8, raScore: 7.6, raSeal: 'Bom',
+        highlights: ['Cesto gigante 8L', '1.900W'],
+        complaints: ['Analógica e sem visor de vidro', 'Custa R$ 50+ a mais que a Colormaq 8L Digital Glass', 'Reclamações sobre descascamento do cesto e cheiro de plástico no início']
+      },
+      {
+        id: 'comp-phi9', isColormaq: false, category: 'airfryer', brand: 'Philco',
+        model: 'Philco PAF90B 9L Gold', code: 'PAF90B',
+        capacityNum: 9, capacityLabel: '9L',
+        webPrice: 529, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: '2.000W', powerNum: 2000,
+        consumption: '2,00 kWh (pot. máx)', consumptionWater: 0, consumptionEnergy: 2.0,
+        extraMetric: 'Analógica · Cesto Gold', procel: 'N/A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '35 × 32 × 40 cm', rating: 4.6, raScore: 7.5, raSeal: 'Bom',
+        highlights: ['9L e 2.000W', 'Revestimento Gold'],
+        complaints: ['Sem painel digital nem visor de vidro', 'Consumo elétrico elevado (2.000W)', 'Reclame Aqui 7,5']
+      },
+
+      // ==================== 5. BEBEDOUROS E PURIFICADORES ====================
+      {
+        id: 'cm-beb-pro', isColormaq: true, category: 'agua', brand: 'Colormaq',
+        model: 'Bebedouro Colormaq Linha Pró (Galão)', code: 'BCC2P / Pró',
+        capacityNum: 20, capacityLabel: 'Galão (Compressor)',
+        webPrice: 699, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Compressor · 85W', powerNum: 85,
+        consumption: 'Baixo consumo · Procel A', consumptionWater: 0, consumptionEnergy: 0.1,
+        extraMetric: 'Compressor · 2,1L gelada · 8 níveis', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '44,9 × 30,5 × 42,3 cm', rating: 4.7, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Refrigeração por COMPRESSOR (gela de verdade mesmo no calor de 40°C!)', '2,1L de reservatório gelado + vazão 60L/h', '8 opções de temperatura (1 natural + 7 geladas)', 'Compatível com galões 10L e 20L', 'Cor Branco ou Grafito'],
+        complaints: ['Não possui furador automático de galão (precisa tirar o lacre antes)'],
+        customObjections: [
+          { trigger: 'Tem bebedouro eletrônico de R$ 400 da Britânia/outra marca', counter: 'Bebedouro eletrônico (placa Peltier) só refresca em dias amenos e tem reservatório mínimo (0,8L). O Colormaq Pró usa COMPRESSOR igual geladeira: entrega água trincando de verdade com 2,1L de reserva mesmo no verão forte!' }
+        ]
+      },
+      {
+        id: 'cm-beb-prem', isColormaq: true, category: 'agua', brand: 'Colormaq',
+        model: 'Bebedouro Colormaq Premium (Galão)', code: 'BEBPR',
+        capacityNum: 20, capacityLabel: 'Galão (Compressor)',
+        webPrice: 749, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Compressor · 90W', powerNum: 90,
+        consumption: 'Baixo consumo · Procel A', consumptionWater: 0, consumptionEnergy: 0.1,
+        extraMetric: 'Compressor · 2,3L gelada · 8 níveis', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '46,5 × 29 × 42,5 cm', rating: 4.8, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Maior reservatório gelado da categoria: 2,3L!', 'Compressor potente (5°C a 40°C)', 'Uso em Mesa ou Gabinete', '7 níveis de água gelada + 1 natural', 'Bandeja removível para limpeza'],
+        complaints: ['Não é bivolt (escolher 127V ou 220V por ser compressor)']
+      },
+      {
+        id: 'cm-pur-acqua', isColormaq: true, category: 'agua', brand: 'Colormaq',
+        model: 'Purificador Colormaq Acqua Eletrônico', code: 'Acqua Bivolt',
+        capacityNum: 2, capacityLabel: 'Purificador Eletrônico',
+        webPrice: 409, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Eletrônico · Bivolt', powerNum: 65,
+        consumption: 'Baixo consumo · Bivolt', consumptionWater: 0, consumptionEnergy: 0.08,
+        extraMetric: 'Placa Eletrônica · Refil 4.000L', procel: 'A', warranty: '12 meses', voltage: 'Bivolt',
+        dimensions: '39 × 27 × 33 cm', rating: 4.6, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Preço imbatível na categoria (~R$ 409 vs R$ 589+ Electrolux/Consul)', 'Bivolt automático', 'Filtro com vida útil de 4.000L (mais que os 1.500L–3.000L dos concorrentes!)', 'Sistema Gira Fácil (troca sem técnico)', 'Funciona na água natural mesmo sem energia'],
+        complaints: ['Por ser placa eletrônica, indicado para famílias pequenas/médias (para alto fluxo ou calor extremo, oferecer o Purificador Linha Pró com Compressor)'],
+        customObjections: [
+          { trigger: 'Electrolux PE12B tem painel touch', counter: 'O Colormaq Acqua custa quase R$ 180 a menos, o refil dura 4.000 litros (contra 3.000L da Electrolux e 1.500L da Consul), tem manutenção simples sem painel touch sensível à umidade e ainda funciona na água natural se acabar a luz.' }
+        ]
+      },
+      {
+        id: 'cm-pur-pro', isColormaq: true, category: 'agua', brand: 'Colormaq',
+        model: 'Purificador Colormaq Linha Pró / Premium (Compressor)', code: 'PUR Pró / PURPR',
+        capacityNum: 3, capacityLabel: 'Purificador Compressor',
+        webPrice: 799, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Compressor · 90W', powerNum: 90,
+        consumption: 'Baixo consumo · Procel A', consumptionWater: 0, consumptionEnergy: 0.1,
+        extraMetric: 'Compressor · 2,3L gelada · Refil 4.000L', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '44,9 × 30,5 × 42,3 cm', rating: 4.7, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Refrigeração por COMPRESSOR (água gelada de verdade até no verão 40°C)', '2,3L de reservatório gelado (maior que IBBL FR600 e Electrolux)', 'Refil dura 4.000L ou 6 meses (troca Gira Fácil)', 'Água purificada natural mesmo se faltar energia', '8 níveis de temperatura · Cores Branco e Grafito'],
+        complaints: ['Gosto residual no primeiro dia se não fizer a limpeza/descarte inicial de 10–15L conforme manual (sempre orientar o cliente!)'],
+        customObjections: [
+          { trigger: 'IBBL FR600 é o mais famoso', counter: 'O Colormaq Linha Pró bate de frente no compressor, entrega reservatório de água gelada ainda maior (2,3L vs 2,18L), filtro com vida útil maior (4.000L vs 3.000L), 7 níveis de temperatura e preço competitivo com garantia nacional RA1000.' }
+        ]
+      },
+      // Concorrentes Água
+      {
+        id: 'comp-esm-beb', isColormaq: false, category: 'agua', brand: 'Esmaltec',
+        model: 'Bebedouro Esmaltec EGC35B (Galão)', code: 'EGC35B',
+        capacityNum: 20, capacityLabel: 'Galão (Compressor)',
+        webPrice: 749, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Compressor · 97W', powerNum: 97,
+        consumption: 'Procel A', consumptionWater: 0, consumptionEnergy: 0.11,
+        extraMetric: 'Compressor · 1,8L gelada', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '43,6 × 29,6 × 41,2 cm', rating: 4.7, raScore: 7.5, raSeal: 'Bom',
+        highlights: ['Compressor confiável', 'Alças laterais', '7 níveis de temperatura'],
+        complaints: ['Reservatório menor (1,8L vs 2,3L do Colormaq Premium)', 'Reclame Aqui 7,5 vs 8,4 Colormaq']
+      },
+      {
+        id: 'comp-ibbl-fn', isColormaq: false, category: 'agua', brand: 'IBBL',
+        model: 'Bebedouro IBBL Compact FN2000 (Galão)', code: 'FN2000',
+        capacityNum: 20, capacityLabel: 'Galão (Compressor)',
+        webPrice: 829, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Compressor · 90W', powerNum: 90,
+        consumption: 'Procel A', consumptionWater: 0, consumptionEnergy: 0.1,
+        extraMetric: 'Compressor · 1,3L gelada', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '41 × 31,2 × 35,7 cm', rating: 4.8, raScore: 8.3, raSeal: 'Ótimo',
+        highlights: ['Marca referência em água', 'Gela bem', 'Compacto'],
+        complaints: ['Reservatório de água gelada bem menor (1,3L vs 2,3L Colormaq)', 'R$ 80–130 mais caro']
+      },
+      {
+        id: 'comp-ele-pe12', isColormaq: false, category: 'agua', brand: 'Electrolux',
+        model: 'Purificador Electrolux PE12B', code: 'PE12B',
+        capacityNum: 2, capacityLabel: 'Purificador Eletrônico',
+        webPrice: 589, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Placa Eletrônica · Bivolt', powerNum: 65,
+        consumption: 'Bivolt', consumptionWater: 0, consumptionEnergy: 0.08,
+        extraMetric: 'Eletrônico · 0,8L · Refil 3.000L', procel: 'A', warranty: '12 meses', voltage: 'Bivolt',
+        dimensions: '35,8 × 16,2 × 42 cm', rating: 4.7, raScore: 8.1, raSeal: 'Ótimo',
+        highlights: ['Super estreito e bonito', 'Painel Touch', '3 temperaturas'],
+        complaints: ['R$ 180 mais caro que Colormaq Acqua', 'Reservatório pequeno (0,8L) — em dias quentes a água sai só fresca', 'Não sai água se acabar a energia (acionamento elétrico)', 'Refil original caro']
+      },
+      {
+        id: 'comp-con-cpb34', isColormaq: false, category: 'agua', brand: 'Consul',
+        model: 'Purificador Consul CPB34AS', code: 'CPB34AS',
+        capacityNum: 2, capacityLabel: 'Purificador Eletrônico',
+        webPrice: 599, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Placa Eletrônica · Bivolt', powerNum: 75,
+        consumption: 'Bivolt', consumptionWater: 0, consumptionEnergy: 0.09,
+        extraMetric: 'Eletrônico · 1,5L/h · Refil 1.500L', procel: 'A', warranty: '12 meses', voltage: 'Bivolt',
+        dimensions: '37,6 × 26,1 × 29 cm', rating: 4.6, raScore: 7.8, raSeal: 'Bom',
+        highlights: ['Filtragem Classe A', 'Funciona sem energia', 'Compacto'],
+        complaints: ['Refil dura apenas 1.500L (contra 4.000L da Colormaq — gasto recorrente alto!)', 'R$ 190 mais caro que Colormaq Acqua', 'Reclamações sobre água pouco gelada no calor']
+      },
+      {
+        id: 'comp-ibbl-fr600', isColormaq: false, category: 'agua', brand: 'IBBL',
+        model: 'Purificador IBBL FR600 Speciale', code: 'FR600 Speciale',
+        capacityNum: 3, capacityLabel: 'Purificador Compressor',
+        webPrice: 769, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Compressor · 90W', powerNum: 90,
+        consumption: 'Procel A', consumptionWater: 0, consumptionEnergy: 0.1,
+        extraMetric: 'Compressor · 2,18L · Refil 3.000L', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '41 × 31,2 × 35,7 cm', rating: 4.9, raScore: 8.3, raSeal: 'Ótimo',
+        highlights: ['Excelente avaliação (4,9)', 'Compressor potente', 'Água natural sem energia'],
+        complaints: ['Refil dura 3.000L (Colormaq dura 4.000L)', 'Reservatório ligeiramente menor (2,18L vs 2,3L)', 'Relatos de barulho do compressor em alguns lotes']
+      },
+      {
+        id: 'comp-ele-pc41', isColormaq: false, category: 'agua', brand: 'Electrolux',
+        model: 'Purificador Electrolux PC41B (Compressor)', code: 'PC41B',
+        capacityNum: 3, capacityLabel: 'Purificador Compressor',
+        webPrice: 999, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Compressor · 100W', powerNum: 100,
+        consumption: 'Procel A', consumptionWater: 0, consumptionEnergy: 0.11,
+        extraMetric: 'Compressor · 1,8L · Refil 3.000L', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '40,8 × 28 × 39 cm', rating: 4.7, raScore: 8.1, raSeal: 'Ótimo',
+        highlights: ['Compressor', 'Design moderno'],
+        complaints: ['R$ 200 mais caro que Colormaq Linha Pró', 'Reservatório menor (1,8L vs 2,3L)', 'Refil mais caro e de menor capacidade (3.000L)']
+      },
+
+      // ==================== 6. AR-CONDICIONADO INVERTER ====================
+      {
+        id: 'cm-ac9', isColormaq: true, category: 'ar', brand: 'Colormaq',
+        model: 'Ar-Condicionado Colormaq Inverter 9.000 BTUs', code: 'AC9K',
+        capacityNum: 9000, capacityLabel: '9.000 BTUs',
+        webPrice: 1799, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 9.000 BTUs', powerNum: 9000,
+        consumption: '433 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 433,
+        extraMetric: 'Cobre + GoldFin · R-32 · 4D Swing', procel: 'A', warranty: '12 meses', voltage: '220V',
+        dimensions: 'Evap: 70,8×28,1×19,2 cm', rating: 4.6, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Até 60% de economia (Inverter)', 'Serpentina 100% Cobre + Proteção GoldFin (anti-maresia)', 'Gás ecológico R-32', 'Filtro antibacteriano (99,9%) + 4D Swing', 'Proteção UV (não amarela fácil)', 'Preço mais acessível que Midea/LG/Gree'],
+        complaints: ['Não possui Wi-Fi integrado de fábrica', 'Garantia de 1 ano (LG/Samsung/Gree oferecem 10 anos só no compressor mediante instalação credenciada)'],
+        customObjections: [
+          { trigger: 'LG/Gree dão 10 anos de garantia no compressor', counter: 'Essa garantia estendida vale só para o compressor (não cobre placa, gás nem mão de obra) e exige instalação com credenciada cara. O Colormaq já traz serpentina de cobre + GoldFin, gás R-32, filtro antibacteriano e custa R$ 300 a R$ 600 a menos logo na compra!' },
+          { trigger: 'O concorrente tem Wi-Fi', counter: 'O controle remoto já tem timer completo para programar ligar e desligar. A maioria das pessoas configura o app na primeira semana e volta para o controle — economizar R$ 300 a R$ 600 mantendo Inverter, Cobre GoldFin e R-32 faz muito mais sentido.' }
+        ]
+      },
+      {
+        id: 'cm-ac12', isColormaq: true, category: 'ar', brand: 'Colormaq',
+        model: 'Ar-Condicionado Colormaq Inverter 12.000 BTUs', code: 'AC12K',
+        capacityNum: 12000, capacityLabel: '12.000 BTUs',
+        webPrice: 1899, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 12.000 BTUs', powerNum: 12000,
+        consumption: '520 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 520,
+        extraMetric: 'Cobre + GoldFin · R-32 · 4D Swing', procel: 'A', warranty: '12 meses', voltage: '220V',
+        dimensions: 'Evap: 77,7×25×20,1 cm', rating: 4.6, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Excelente preço no 12.000 BTUs Inverter (~R$ 1.899!)', 'Serpentina Cobre + Proteção GoldFin anticorrosão', 'Gás R-32 + Filtro antibacteriano 99,9%', 'Sistema 4D Swing (ar em todas as direções)', 'Motor com proteção térmica + Proteção UV'],
+        complaints: ['Sem Wi-Fi nativo', 'Apenas versão Só Frio'],
+        customObjections: [
+          { trigger: 'Samsung WindFree ou LG Dual Inverter é mais famoso', counter: 'Eles custam R$ 700 a R$ 800 a mais. O Colormaq AC12K tem os mesmos itens essenciais de durabilidade e economia: compressor Inverter, gás R-32, serpentina de cobre com GoldFin, 4D Swing e pós-venda RA1000.' }
+        ]
+      },
+      {
+        id: 'cm-ac18', isColormaq: true, category: 'ar', brand: 'Colormaq',
+        model: 'Ar-Condicionado Colormaq Inverter 18.000 BTUs', code: 'AC18K',
+        capacityNum: 18000, capacityLabel: '18.000 BTUs',
+        webPrice: 2999, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 18.000 BTUs', powerNum: 18000,
+        consumption: '760 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 760,
+        extraMetric: 'Cobre + GoldFin · R-32 · 4D Swing', procel: 'A', warranty: '12 meses', voltage: '220V',
+        dimensions: 'Evap: 91×29,4×20,6 cm', rating: 4.6, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Cobre + GoldFin de fábrica', 'Gás R-32 ecológico', 'Economia de R$ 400 a R$ 800 vs Midea/LG 18k', '4D Swing + Filtro antibacteriano'],
+        complaints: ['Sem Wi-Fi', 'Apenas Só Frio']
+      },
+      {
+        id: 'cm-ac24', isColormaq: true, category: 'ar', brand: 'Colormaq',
+        model: 'Ar-Condicionado Colormaq Inverter 24.000 BTUs', code: 'AC24K',
+        capacityNum: 24000, capacityLabel: '24.000 BTUs',
+        webPrice: 3899, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 24.000 BTUs', powerNum: 24000,
+        consumption: '990 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 990,
+        extraMetric: 'Cobre + GoldFin · R-32 · 4D Swing', procel: 'A', warranty: '12 meses', voltage: '220V',
+        dimensions: 'Evap: 101×31,5×22 cm', rating: 4.6, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Salas grandes e comércios com ótimo custo por BTU', 'Cobre + GoldFin + R-32', '4D Swing distribui ar em salões amplos'],
+        complaints: ['Sem Wi-Fi', 'Apenas Só Frio']
+      },
+      {
+        id: 'cm-ac30', isColormaq: true, category: 'ar', brand: 'Colormaq',
+        model: 'Ar-Condicionado Colormaq Inverter 30.000 BTUs', code: 'AC30K',
+        capacityNum: 30000, capacityLabel: '30.000 BTUs',
+        webPrice: 4999, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 30.000 BTUs', powerNum: 30000,
+        consumption: '1.250 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 1250,
+        extraMetric: 'Cobre + GoldFin · R-32 · 4D Swing', procel: 'A', warranty: '12 meses', voltage: '220V',
+        dimensions: 'Evap: 118,6×34×25,8 cm', rating: 4.6, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Alta capacidade Inverter com ótimo custo-benefício comercial', 'Serpentina Cobre + GoldFin', 'Gás R-32 + Proteção térmica'],
+        complaints: ['Sem Wi-Fi']
+      },
+      // Concorrentes Ar-Condicionado
+      {
+        id: 'comp-mid-ac9', isColormaq: false, category: 'ar', brand: 'Midea',
+        model: 'Midea AI Ecomaster 9.000 BTUs Inverter', code: 'AI Ecomaster 9k',
+        capacityNum: 9000, capacityLabel: '9.000 BTUs',
+        webPrice: 2099, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 9.000 BTUs', powerNum: 9000,
+        consumption: '370 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 370,
+        extraMetric: 'Cobre GoldFin · R-32 · Wi-Fi', procel: 'A', warranty: '12m (+10a compr.)', voltage: '220V',
+        dimensions: 'Evap: 72,9×29,2×20 cm', rating: 4.8, raScore: 8.2, raSeal: 'Ótimo',
+        highlights: ['Altíssima eficiência (370 kWh/ano)', 'Wi-Fi + Alexa', 'Serpentina Cobre'],
+        complaints: ['R$ 300 mais caro que Colormaq AC9K', 'Condensadora barril/redonda pode ser difícil de encaixar em alguns suportes de prédio']
+      },
+      {
+        id: 'comp-elg-ac9', isColormaq: false, category: 'ar', brand: 'Elgin',
+        model: 'Elgin Eco Pro Inverter 9.000 BTUs', code: 'Eco Pro 9k',
+        capacityNum: 9000, capacityLabel: '9.000 BTUs',
+        webPrice: 1949, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 9.000 BTUs', powerNum: 9000,
+        consumption: '415 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 415,
+        extraMetric: 'Cobre · R-32 · Wi-Fi opc.', procel: 'A', warranty: '36m (credenc.)', voltage: '220V',
+        dimensions: 'Evap: 75×28,5×20 cm', rating: 4.6, raScore: 7.9, raSeal: 'Bom',
+        highlights: ['Cobre + R-32', 'Bom custo-benefício'],
+        complaints: ['R$ 150 mais caro que Colormaq', 'Reclamações sobre demora em atendimento de garantia Elgin (RA 7,9)', 'Sem 4D Swing']
+      },
+      {
+        id: 'comp-lg-ac9', isColormaq: false, category: 'ar', brand: 'LG',
+        model: 'LG Dual Inverter Voice 9.000 BTUs', code: 'S3-Q09AA31A',
+        capacityNum: 9000, capacityLabel: '9.000 BTUs',
+        webPrice: 2399, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Dual Inverter · 9.000 BTUs', powerNum: 9000,
+        consumption: '385 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 385,
+        extraMetric: 'Cobre GoldFin · R-32 · Wi-Fi', procel: 'A', warranty: '12m (+10a compr.)', voltage: '220V',
+        dimensions: 'Evap: 75,4×30,8×18,9 cm', rating: 4.8, raScore: 8.0, raSeal: 'Ótimo',
+        highlights: ['Super silencioso', 'Wi-Fi ThinQ + Comando voz', '10 anos compressor'],
+        complaints: ['R$ 600 mais caro que Colormaq AC9K', 'Placa eletrônica cara quando dá defeito por pico de luz']
+      },
+      {
+        id: 'comp-mid-ac12', isColormaq: false, category: 'ar', brand: 'Midea',
+        model: 'Midea AI Ecomaster 12.000 BTUs Inverter', code: 'AI Ecomaster 12k',
+        capacityNum: 12000, capacityLabel: '12.000 BTUs',
+        webPrice: 2299, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 12.000 BTUs', powerNum: 12000,
+        consumption: '460 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 460,
+        extraMetric: 'Cobre · R-32 · Wi-Fi/AI', procel: 'A', warranty: '12m (+10a compr.)', voltage: '220V',
+        dimensions: 'Evap: 80,2×29,5×20 cm', rating: 4.8, raScore: 8.2, raSeal: 'Ótimo',
+        highlights: ['Excelente eficiência', 'Wi-Fi + Controle por app', 'Gás R-32'],
+        complaints: ['R$ 400 mais caro que Colormaq AC12K', 'Garantia estendida exige instalação por rede credenciada']
+      },
+      {
+        id: 'comp-elg-ac12', isColormaq: false, category: 'ar', brand: 'Elgin',
+        model: 'Elgin Eco Pro Inverter 12.000 BTUs', code: 'Eco Pro 12k',
+        capacityNum: 12000, capacityLabel: '12.000 BTUs',
+        webPrice: 2099, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 12.000 BTUs', powerNum: 12000,
+        consumption: '510 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 510,
+        extraMetric: 'Cobre · R-32', procel: 'A', warranty: '36m (credenc.)', voltage: '220V',
+        dimensions: 'Evap: 79×28,5×20 cm', rating: 4.6, raScore: 7.9, raSeal: 'Bom',
+        highlights: ['Serpentina de cobre', 'R-32'],
+        complaints: ['R$ 200 mais caro que Colormaq AC12K', 'Ruído da evaporadora acima da média segundo avaliações', 'Reclame Aqui 7,9']
+      },
+      {
+        id: 'comp-phi-ac12', isColormaq: false, category: 'ar', brand: 'Philco',
+        model: 'Philco PAC12000IFM15 Inverter 12.000', code: 'PAC12000IFM15',
+        capacityNum: 12000, capacityLabel: '12.000 BTUs',
+        webPrice: 1999, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 12.000 BTUs', powerNum: 12000,
+        consumption: '540 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 540,
+        extraMetric: 'Cobre · R-32 · Kit Wi-Fi opc.', procel: 'A', warranty: '12 meses', voltage: '220V',
+        dimensions: 'Evap: 77,7×25×20,1 cm', rating: 4.5, raScore: 7.5, raSeal: 'Bom',
+        highlights: ['Preço competitivo', 'Gás R-32'],
+        complaints: ['Consome mais energia (540 vs 520 kWh/ano) e custa R$ 100 a mais', 'Reclame Aqui 7,5 (queixas frequentes de pós-venda e peças)']
+      },
+      {
+        id: 'comp-sam-ac12', isColormaq: false, category: 'ar', brand: 'Samsung',
+        model: 'Samsung WindFree AI 12.000 BTUs', code: 'AR12CVFAAWK',
+        capacityNum: 12000, capacityLabel: '12.000 BTUs',
+        webPrice: 2699, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Digital Inverter · 12.000 BTUs', powerNum: 12000,
+        consumption: '475 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 475,
+        extraMetric: 'Sem Vento · Wi-Fi · R-32', procel: 'A', warranty: '12m (+10a compr.)', voltage: '220V',
+        dimensions: 'Evap: 82×29,9×21,5 cm', rating: 4.8, raScore: 7.6, raSeal: 'Bom',
+        highlights: ['Modo WindFree (sem vento direto)', 'App SmartThings'],
+        complaints: ['R$ 800 mais caro que Colormaq AC12K', 'Muitas queixas de vazamento na serpentina e placa inverter cara', 'Reclame Aqui 7,6 (bem abaixo da Colormaq 8,4)']
+      },
+      {
+        id: 'comp-gre-ac12', isColormaq: false, category: 'ar', brand: 'Gree',
+        model: 'Gree G-Top Inverter 12.000 BTUs', code: 'GWC12ATB',
+        capacityNum: 12000, capacityLabel: '12.000 BTUs',
+        webPrice: 2349, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 12.000 BTUs', powerNum: 12000,
+        consumption: '490 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 490,
+        extraMetric: 'Cobre BlackFin · R-32 · Wi-Fi', procel: 'A', warranty: '12m (+10a compr.)', voltage: '220V',
+        dimensions: 'Evap: 82,5×29,3×19,6 cm', rating: 4.8, raScore: 7.8, raSeal: 'Bom',
+        highlights: ['Muito robusto', 'Proteção BlackFin', '10 anos compressor'],
+        complaints: ['R$ 450 mais caro que Colormaq AC12K', 'Atendimento de assistência técnica com demora em peças em algumas regiões']
+      },
+      {
+        id: 'comp-con-ac12', isColormaq: false, category: 'ar', brand: 'Consul',
+        model: 'Consul Inverter 12.000 BTUs (CBN12)', code: 'CBN12DBBNA',
+        capacityNum: 12000, capacityLabel: '12.000 BTUs',
+        webPrice: 2199, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 12.000 BTUs', powerNum: 12000,
+        consumption: '520 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 520,
+        extraMetric: 'Cobre · R-32 · Filtro HD', procel: 'A', warranty: '12 meses', voltage: '220V',
+        dimensions: 'Evap: 81×29×20 cm', rating: 4.6, raScore: 7.8, raSeal: 'Bom',
+        highlights: ['Marca tradicional', 'Cobre + R-32'],
+        complaints: ['Mesmo consumo da Colormaq (520 kWh/ano), sem 4D Swing e custando R$ 300 a mais', 'Reclame Aqui 7,8 vs 8,4 Colormaq']
+      },
+      {
+        id: 'comp-mid-ac18', isColormaq: false, category: 'ar', brand: 'Midea',
+        model: 'Midea AI Ecomaster 18.000 BTUs', code: 'AI Ecomaster 18k',
+        capacityNum: 18000, capacityLabel: '18.000 BTUs',
+        webPrice: 3499, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 18.000 BTUs', powerNum: 18000,
+        consumption: '710 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 710,
+        extraMetric: 'Cobre · R-32 · Wi-Fi', procel: 'A', warranty: '12m (+10a compr.)', voltage: '220V',
+        dimensions: 'Evap: 97×32×22 cm', rating: 4.8, raScore: 8.2, raSeal: 'Ótimo',
+        highlights: ['Wi-Fi', 'Alta eficiência'],
+        complaints: ['R$ 500 mais caro que Colormaq AC18K']
+      },
+      {
+        id: 'comp-elg-ac18', isColormaq: false, category: 'ar', brand: 'Elgin',
+        model: 'Elgin Eco Pro Inverter 18.000 BTUs', code: 'Eco Pro 18k',
+        capacityNum: 18000, capacityLabel: '18.000 BTUs',
+        webPrice: 3199, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 18.000 BTUs', powerNum: 18000,
+        consumption: '770 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 770,
+        extraMetric: 'Cobre · R-32', procel: 'A', warranty: '36m (credenc.)', voltage: '220V',
+        dimensions: 'Evap: 91×29×21 cm', rating: 4.6, raScore: 7.9, raSeal: 'Bom',
+        highlights: ['Cobre + R-32'],
+        complaints: ['Mais caro e consome mais (770 vs 760 kWh/ano) que Colormaq AC18K']
+      },
+      {
+        id: 'comp-gre-ac24', isColormaq: false, category: 'ar', brand: 'Gree',
+        model: 'Gree G-Top Inverter 24.000 BTUs', code: 'GWC24ATD',
+        capacityNum: 24000, capacityLabel: '24.000 BTUs',
+        webPrice: 4399, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 24.000 BTUs', powerNum: 24000,
+        consumption: '960 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 960,
+        extraMetric: 'Cobre BlackFin · R-32 · Wi-Fi', procel: 'A', warranty: '12m (+10a compr.)', voltage: '220V',
+        dimensions: 'Evap: 107×33×24 cm', rating: 4.8, raScore: 7.8, raSeal: 'Bom',
+        highlights: ['Robusto', 'Wi-Fi', 'BlackFin'],
+        complaints: ['R$ 500 mais caro que Colormaq AC24K']
+      },
+      {
+        id: 'comp-lg-ac24', isColormaq: false, category: 'ar', brand: 'LG',
+        model: 'LG Dual Inverter 24.000 BTUs', code: 'S3-Q24K231A',
+        capacityNum: 24000, capacityLabel: '24.000 BTUs',
+        webPrice: 4699, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Dual Inverter · 24.000 BTUs', powerNum: 24000,
+        consumption: '950 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 950,
+        extraMetric: 'Cobre GoldFin · R-32 · Wi-Fi', procel: 'A', warranty: '12m (+10a compr.)', voltage: '220V',
+        dimensions: 'Evap: 99,8×34,5×21 cm', rating: 4.8, raScore: 8.0, raSeal: 'Ótimo',
+        highlights: ['Silencioso', 'Wi-Fi ThinQ'],
+        complaints: ['R$ 800 mais caro que Colormaq AC24K']
+      },
+      {
+        id: 'comp-elg-ac30', isColormaq: false, category: 'ar', brand: 'Elgin',
+        model: 'Elgin Eco Inverter 30.000 BTUs', code: 'Eco 30k',
+        capacityNum: 30000, capacityLabel: '30.000 BTUs',
+        webPrice: 5499, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter Só Frio · 30.000 BTUs', powerNum: 30000,
+        consumption: '1.280 kWh/ano · Procel A', consumptionWater: 0, consumptionEnergy: 1280,
+        extraMetric: 'Cobre · R-32', procel: 'A', warranty: '36m (credenc.)', voltage: '220V',
+        dimensions: 'Evap: 118×34×26 cm', rating: 4.6, raScore: 7.9, raSeal: 'Bom',
+        highlights: ['Cobre + R-32'],
+        complaints: ['R$ 500 mais caro e maior consumo anual que Colormaq AC30K']
+      },
+
+      // ==================== 7. COMBO COLORMAQ vs LAVA E SECA / SECADORAS ====================
+      {
+        id: 'cm-combo-15', isColormaq: true, category: 'lavaseca', brand: 'Colormaq',
+        model: 'Combo Colormaq: Lavadora 15kg + Centrífuga 12kg', code: 'LCA15 + CENT12',
+        capacityNum: 15, capacityLabel: '15kg + Centrífuga',
+        webPrice: 2548, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Motor WEG 860W + 140W', powerNum: 860,
+        consumption: '0,47 kWh total (sem resistência térmica!)', consumptionWater: 155, consumptionEnergy: 0.47,
+        extraMetric: '1.600 RPM na Centrífuga · Roupa quase seca em 5 min', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '2 aparelhos independentes', rating: 4.7, raScore: 8.4, raSeal: 'RA1000',
+        highlights: ['Os DOIS aparelhos juntos custam menos que 1 Lava e Seca!', 'Lava 15kg reais (Lava e Seca seca só 7kg e leva 3–4 horas!)', 'Centrífuga 1.600 RPM tira 70% da água em 5 minutos gastando centavos', 'Não encolhe nem resseca roupas delicadas', 'Manutenção barata e simples (sem placa inverter nem duto de secagem entupindo)'],
+        complaints: ['Colormaq não fabrica Lava e Seca de tambor frontal nem Secadora térmica', 'Precisa de varal curto para finalizar a secagem (mas seca muito rápido)'],
+        customObjections: [
+          { trigger: 'Eu quero uma Lava e Seca porque moro em apartamento / chove muito', counter: 'A Lava e Seca só seca metade da carga (7kg), demora 3 a 4 horas por ciclo, gasta até 4 kWh na secagem e se der defeito você fica sem lavar E sem secar. Com o Combo Lavadora + Centrífuga Colormaq você gasta menos na compra, paga centavos de luz, a roupa sai quase seca em 5 min (seca no varal de chão em poucas horas) e lava até edredom de 15kg!' }
+        ]
+      },
+      {
+        id: 'comp-ls-midea', isColormaq: false, category: 'lavaseca', brand: 'Midea',
+        model: 'Lava e Seca Midea HealthGuard 11kg', code: 'MF200D110',
+        capacityNum: 11, capacityLabel: '11kg / 7kg seca',
+        webPrice: 2999, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Inverter · 1.800W (secagem)', powerNum: 1800,
+        consumption: 'Lav+Sec: ~3,4 kWh/ciclo', consumptionWater: 85, consumptionEnergy: 3.4,
+        extraMetric: '1.400 RPM · Seca até 7kg', procel: 'A', warranty: '12m (+10a motor)', voltage: '127V ou 220V',
+        dimensions: '85 × 59,5 × 56,5 cm', rating: 4.7, raScore: 8.2, raSeal: 'Ótimo',
+        highlights: ['Lava e seca no mesmo tambor', 'Wi-Fi + Vapor HealthGuard', 'Compacta'],
+        complaints: ['Seca apenas 7kg e o ciclo completo passa de 4 horas', 'Alto gasto de energia quando usa secagem', 'Peças e limpeza de duto de fiapos são caros']
+      },
+      {
+        id: 'comp-ls-lg', isColormaq: false, category: 'lavaseca', brand: 'LG',
+        model: 'Lava e Seca LG VC4 Smart AI DD 12kg', code: 'CV5012',
+        capacityNum: 12, capacityLabel: '12kg / 7kg seca',
+        webPrice: 3699, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Direct Drive · 2.000W', powerNum: 2000,
+        consumption: 'Lav+Sec: ~3,6 kWh/ciclo', consumptionWater: 80, consumptionEnergy: 3.6,
+        extraMetric: '1.400 RPM · Seca até 7kg', procel: 'A', warranty: '12m (+10a motor)', voltage: '127V ou 220V',
+        dimensions: '85 × 60 × 56,5 cm', rating: 4.8, raScore: 8.0, raSeal: 'Ótimo',
+        highlights: ['Direct Drive silencioso', 'Inteligência Artificial + Vapor', 'Excelente lavagem'],
+        complaints: ['Mais de R$ 1.150 acima do Combo Colormaq!', 'Manutenção de eixo/borracha/placa caríssima', 'Não permite abrir facilmente no meio do ciclo quente']
+      },
+      {
+        id: 'comp-ls-sam', isColormaq: false, category: 'lavaseca', brand: 'Samsung',
+        model: 'Lava e Seca Samsung WD11A EcoBubble 11kg', code: 'WD11A4453',
+        capacityNum: 11, capacityLabel: '11kg / 7kg seca',
+        webPrice: 3499, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Digital Inverter · 1.900W', powerNum: 1900,
+        consumption: 'Lav+Sec: ~3,5 kWh/ciclo', consumptionWater: 85, consumptionEnergy: 3.5,
+        extraMetric: '1.400 RPM · Seca até 7kg', procel: 'A', warranty: '12m (+20a motor)', voltage: '127V ou 220V',
+        dimensions: '85 × 60 × 65 cm', rating: 4.7, raScore: 7.6, raSeal: 'Bom',
+        highlights: ['20 anos garantia no motor', 'EcoBubble', 'Lavagem a seco Air Wash'],
+        complaints: ['Quase R$ 1.000 mais cara que o Combo Colormaq', 'Reclame Aqui 7,6 (queixas de eixo tripé/placa queimada e assistência demorada)']
+      },
+      {
+        id: 'comp-ls-phi', isColormaq: false, category: 'lavaseca', brand: 'Philco',
+        model: 'Lava e Seca Philco PLS11A 11kg', code: 'PLS11A',
+        capacityNum: 11, capacityLabel: '11kg / 7kg seca',
+        webPrice: 2799, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Eco InvertPlus · 1.800W', powerNum: 1800,
+        consumption: 'Lav+Sec: ~3,5 kWh/ciclo', consumptionWater: 90, consumptionEnergy: 3.5,
+        extraMetric: '1.400 RPM · 16 programas', procel: 'A', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '85 × 59,5 × 60 cm', rating: 4.5, raScore: 7.5, raSeal: 'Bom',
+        highlights: ['Lava e Seca de entrada mais barata'],
+        complaints: ['Muitas reclamações de código de erro, demora em peças e assistência (RA 7,5)', 'Seca só 7kg em ciclos muito longos']
+      },
+      {
+        id: 'comp-sec-ele', isColormaq: false, category: 'lavaseca', brand: 'Electrolux',
+        model: 'Secadora Electrolux STL11 11kg', code: 'STL11',
+        capacityNum: 11, capacityLabel: 'Secadora 11kg',
+        webPrice: 2399, storePrice: null, storeName: '', fieldDate: '', fieldNotes: '',
+        power: 'Resistência · 2.000W', powerNum: 2000,
+        consumption: '3,80 kWh/ciclo (só secagem!)', consumptionWater: 0, consumptionEnergy: 3.8,
+        extraMetric: 'Secagem térmica · Antirrugas', procel: 'C', warranty: '12 meses', voltage: '127V ou 220V',
+        dimensions: '84,5 × 59,5 × 61,5 cm', rating: 4.7, raScore: 8.1, raSeal: 'Ótimo',
+        highlights: ['Seca totalmente sem varal', 'Função Antirrugas'],
+        complaints: ['Só seca (precisa comprar lavadora à parte — total passa de R$ 4.500)', 'Altíssimo consumo na conta de luz (3,8 kWh por uso!)', 'Pode encolher roupas de algodão']
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO & PERSISTÊNCIA (LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = 'colormaq_duelo_v2';
+
+    let state = {
+      products: [],
+      activeCategory: 'lavadoras',
+      activeCapacity: 'all',
+      activeColormaqId: 'cm-lca14',
+      selectedCompetitorIds: [],
+      showAllCatCompetitors: false,
+      activeTab: 'table',
+      pitchFocusCompId: 'all'
+    };
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.products) && parsed.products.length > 0) {
+            state.products = parsed.products;
+            state.activeCategory = parsed.activeCategory || 'lavadoras';
+            state.activeColormaqId = parsed.activeColormaqId || getColormaqByCategory(state.activeCategory)[0]?.id;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Erro ao ler localStorage:', e);
+      }
+      state.products = deepClone(INITIAL_PRODUCTS);
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          products: state.products,
+          activeCategory: state.activeCategory,
+          activeColormaqId: state.activeColormaqId
+        }));
+      } catch (e) {
+        console.warn('Erro ao salvar localStorage:', e);
+      }
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatBRL(val) {
+      if (val === null || val === undefined || val === '' || isNaN(Number(val))) return '—';
+      return Number(val).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+    }
+
+    function effectivePrice(p) {
+      if (p.storePrice !== null && p.storePrice !== undefined && p.storePrice !== '' && !isNaN(Number(p.storePrice))) {
+        return { value: Number(p.storePrice), source: 'Loja Física' };
+      }
+      if (p.webPrice !== null && p.webPrice !== undefined && p.webPrice !== '' && !isNaN(Number(p.webPrice))) {
+        return { value: Number(p.webPrice), source: 'Internet' };
+      }
+      return { value: null, source: '' };
+    }
+
+    function getProductById(id) {
+      return state.products.find(p => p.id === id);
+    }
+
+    function getColormaqByCategory(catId) {
+      return state.products.filter(p => p.isColormaq && p.category === catId);
+    }
+
+    function getCompetitorsByCategory(catId) {
+      return state.products.filter(p => !p.isColormaq && p.category === catId);
+    }
+
+    function isEquivalent(cm, comp) {
+      if (cm.category !== comp.category) return false;
+      if (cm.category === 'lavaseca' || cm.category === 'centrifugas') return true;
+      if (cm.category === 'agua') {
+        return cm.capacityLabel === comp.capacityLabel;
+      }
+      if (cm.category === 'ar') {
+        return Math.abs((cm.capacityNum || 0) - (comp.capacityNum || 0)) <= 3000;
+      }
+      if (cm.category === 'airfryer') {
+        return Math.abs((cm.capacityNum || 0) - (comp.capacityNum || 0)) <= 1.5;
+      }
+      // Lavadoras & Tanquinhos: +- 2kg
+      return Math.abs((cm.capacityNum || 0) - (comp.capacityNum || 0)) <= 2;
+    }
+
+    function getMatchingCompetitors(cm) {
+      const all = getCompetitorsByCategory(cm.category);
+      const eq = all.filter(c => isEquivalent(cm, c));
+      const list = eq.length > 0 ? eq : all;
+      return [...list].sort((a, b) => {
+        const diffCap = Math.abs((a.capacityNum || 0) - (cm.capacityNum || 0)) - Math.abs((b.capacityNum || 0) - (cm.capacityNum || 0));
+        if (diffCap !== 0) return diffCap;
+        return (effectivePrice(a).value || 99999) - (effectivePrice(b).value || 99999);
+      });
+    }
+
+    function selectColormaq(cmId, focusCompetitorId = null) {
+      const cm = getProductById(cmId);
+      if (!cm) return;
+      state.activeCategory = cm.category;
+      state.activeColormaqId = cm.id;
+      state.showAllCatCompetitors = false;
+
+      const eq = getMatchingCompetitors(cm);
+      let ids = eq.map(c => c.id);
+      if (focusCompetitorId && !ids.includes(focusCompetitorId)) {
+        ids = [focusCompetitorId, ...ids];
+        state.showAllCatCompetitors = true;
+      }
+      state.selectedCompetitorIds = ids;
+      state.pitchFocusCompId = focusCompetitorId || 'all';
+      saveState();
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // =========================================================================
+    // MOTOR AUTOMÁTICO DE PRÓS, CONTRAS & QUEBRA DE OBJEÇÕES
+    // =========================================================================
+    function generateDuelInsights(cm, competitors) {
+      const pros = [];
+      const objections = [];
+
+      // 1. Prós automáticos de preço
+      const cmP = effectivePrice(cm);
+      const cheaperVs = [];
+      const costlierVs = [];
+
+      competitors.forEach(comp => {
+        const compP = effectivePrice(comp);
+        if (cmP.value && compP.value) {
+          const diff = compP.value - cmP.value;
+          if (diff >= 30) cheaperVs.push({ comp, diff });
+          else if (diff <= -30) costlierVs.push({ comp, diff: Math.abs(diff) });
+        }
+      });
+
+      if (cheaperVs.length > 0) {
+        const diffs = cheaperVs.map(x => x.diff);
+        const minD = Math.min(...diffs);
+        const maxD = Math.max(...diffs);
+        const rangeTxt = minD === maxD ? formatBRL(minD) : `${formatBRL(minD)} a ${formatBRL(maxD)}`;
+        const names = cheaperVs.map(x => x.comp.brand).filter((v, i, a) => a.indexOf(v) === i).join(', ');
+        pros.push({
+          auto: true,
+          tag: 'Preço',
+          text: `Mais barata em ${rangeTxt} comparado a ${names} (excelente argumento de economia imediata no bolso).`
+        });
+      }
+
+      if (costlierVs.length > 0) {
+        const top = costlierVs.sort((a, b) => b.diff - a.diff)[0];
+        objections.push({
+          auto: true,
+          trigger: `${top.comp.brand} (${top.comp.model}) está ${formatBRL(top.diff)} mais barato`,
+          counter: `Mostre a diferença real no pós-venda (Colormaq RA1000 ${cm.raScore || '8.4'} vs ${top.comp.raScore || '—'} da ${top.comp.brand}) e os diferenciais de durabilidade/consumo da Colormaq para evitar dor de cabeça após a compra.`
+        });
+      }
+
+      // 2. Reclame Aqui
+      const lowerRa = competitors.filter(c => c.raScore && cm.raScore && cm.raScore > c.raScore + 0.1);
+      if (lowerRa.length > 0) {
+        const list = lowerRa.map(c => `${c.brand} (${c.raScore})`).filter((v, i, a) => a.indexOf(v) === i).slice(0, 4).join(', ');
+        pros.push({
+          auto: true,
+          tag: 'Pós-Venda',
+          text: `Reputação superior no Reclame Aqui: Colormaq tem Selo ${cm.raSeal || 'RA1000'} (${cm.raScore}/10) contra ${list}.`
+        });
+      }
+
+      // 3. Consumo de água (Lavadoras e Tanquinhos)
+      if (cm.consumptionWater > 0) {
+        const thirstier = competitors.filter(c => c.consumptionWater > 0 && c.consumptionWater > cm.consumptionWater + 4);
+        if (thirstier.length > 0) {
+          const maxW = Math.max(...thirstier.map(c => c.consumptionWater));
+          pros.push({
+            auto: true,
+            tag: 'Água',
+            text: `Economiza água a cada lavagem: usa ~${cm.consumptionWater}L/ciclo contra até ${maxW}L/ciclo dos concorrentes equivalentes.`
+          });
+        }
+        const greener = competitors.filter(c => c.consumptionWater > 0 && c.consumptionWater < cm.consumptionWater - 15);
+        if (greener.length > 0) {
+          objections.push({
+            auto: true,
+            trigger: `${greener[0].brand} consome menos água (${greener[0].consumptionWater}L/ciclo)`,
+            counter: `A economia de água por mês dá poucos reais na conta, enquanto o modelo ${greener[0].brand} costuma custar muito mais na compra e usar peças/manutenção mais caras.`
+          });
+        }
+      }
+
+      // 4. Consumo de energia (Ar / Lava e Seca / Lavadoras)
+      if (cm.consumptionEnergy > 0) {
+        const heavierEnergy = competitors.filter(c => c.consumptionEnergy > 0 && c.consumptionEnergy > cm.consumptionEnergy * 1.05);
+        if (heavierEnergy.length > 0) {
+          const unit = cm.category === 'ar' ? 'kWh/ano' : 'kWh/ciclo';
+          pros.push({
+            auto: true,
+            tag: 'Energia',
+            text: `Menor consumo de energia (${cm.consumptionEnergy} ${unit}) que ${heavierEnergy.map(c => c.brand).filter((v,i,a)=>a.indexOf(v)===i).join(', ')}.`
+          });
+        }
+      }
+
+      // 5. Potência / Motor (quando aplicável)
+      if (['lavadoras', 'tanquinhos'].includes(cm.category) && cm.powerNum > 0) {
+        const weaker = competitors.filter(c => c.powerNum > 0 && cm.powerNum > c.powerNum + 15);
+        if (weaker.length > 0) {
+          pros.push({
+            auto: true,
+            tag: 'Potência',
+            text: `Motor mais forte (${cm.power}) que ${weaker.map(c => c.brand).filter((v,i,a)=>a.indexOf(v)===i).join(', ')} — bate roupa pesada e jeans sem perder força.`
+          });
+        }
+      }
+
+      // 6. Destaques oficiais do produto Colormaq
+      (cm.highlights || []).forEach(h => {
+        pros.push({ auto: true, tag: 'Diferencial', text: h });
+      });
+
+      // 7. Prós customizados da vendedora
+      (cm.customPros || []).forEach((txt, idx) => {
+        pros.push({ auto: false, idx, tag: 'Seu Argumento', text: txt });
+      });
+
+      // 8. Objeções customizadas/cadastradas do produto Colormaq
+      (cm.customObjections || []).forEach((obj, idx) => {
+        objections.push({ auto: false, idx, trigger: obj.trigger, counter: obj.counter });
+      });
+
+      // 9. Garantia estendida de concorrente (Ar / Lava e seca)
+      const longerWarranty = competitors.filter(c => /10a|20a|36m/i.test(c.warranty || ''));
+      if (longerWarranty.length > 0 && !objections.some(o => /garantia/i.test(o.trigger))) {
+        objections.push({
+          auto: true,
+          trigger: `${longerWarranty.map(c => c.brand).filter((v,i,a)=>a.indexOf(v)===i).join('/')} divulgam garantia maior (${longerWarranty[0].warranty})`,
+          counter: `Esclareça que a garantia de 10/20 anos normalmente cobre APENAS o motor/compressor (não cobre placa, sensores nem mão de obra) e costuma exigir instalação credenciada mais cara.`
+        });
+      }
+
+      return { pros, objections };
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO PRINCIPAL
+    // =========================================================================
+    function renderAll() {
+      renderCategoryStrip();
+      renderCapacityAndModels();
+      renderDuel();
+      populateDatalistAndSelects();
+    }
+
+    function renderCategoryStrip() {
+      const container = document.getElementById('categoryStrip');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = cat.id === state.activeCategory;
+        const count = getColormaqByCategory(cat.id).length;
+        return `
+          <button type="button" data-cat="${cat.id}"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 border ${
+              active
+                ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+                : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]'
+            }">
+            <span>${esc(cat.label)}</span>
+            <span class="text-[11px] opacity-80 tabular-nums">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeCategory = btn.dataset.cat;
+          state.activeCapacity = 'all';
+          const list = getColormaqByCategory(state.activeCategory);
+          if (list.length > 0) {
+            selectColormaq(list[0].id);
+          } else {
+            renderAll();
+          }
+        });
+      });
+    }
+
+    function renderCapacityAndModels() {
+      const allCm = getColormaqByCategory(state.activeCategory);
+      const allComp = getCompetitorsByCategory(state.activeCategory);
+      document.getElementById('catSummaryBadge').textContent = `${allCm.length} Colormaq · ${allComp.length} concorrentes`;
+
+      // Capacity pills
+      const caps = [...new Set(allCm.map(p => p.capacityLabel))];
+      const capStrip = document.getElementById('capacityStrip');
+      if (caps.length > 1) {
+        capStrip.innerHTML = ['all', ...caps].map(cap => {
+          const active = state.activeCapacity === cap;
+          const label = cap === 'all' ? 'Todas' : cap;
+          return `
+            <button type="button" data-cap="${esc(cap)}"
+              class="px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition border ${
+                active
+                  ? 'bg-[var(--foreground)] text-[var(--background)] border-[var(--foreground)]'
+                  : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+              }">
+              ${esc(label)}
+            </button>
+          `;
+        }).join('');
+
+        capStrip.querySelectorAll('[data-cap]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeCapacity = btn.dataset.cap;
+            const filtered = state.activeCapacity === 'all' ? allCm : allCm.filter(p => p.capacityLabel === state.activeCapacity);
+            if (filtered.length > 0 && !filtered.some(p => p.id === state.activeColormaqId)) {
+              selectColormaq(filtered[0].id);
+            } else {
+              renderCapacityAndModels();
+            }
+          });
+        });
+      } else {
+        capStrip.innerHTML = '';
+      }
+
+      // Colormaq cards
+      const filtered = state.activeCapacity === 'all' ? allCm : allCm.filter(p => p.capacityLabel === state.activeCapacity);
+      const cardsEl = document.getElementById('colormaqCards');
+      cardsEl.innerHTML = filtered.map(cm => {
+        const active = cm.id === state.activeColormaqId;
+        const pInfo = effectivePrice(cm);
+        const eqCount = getMatchingCompetitors(cm).length;
+        return `
+          <button type="button" data-cm="${cm.id}"
+            class="text-left p-2.5 rounded-xl border transition cursor-pointer flex flex-col justify-between gap-1.5 ${
+              active
+                ? 'bg-[var(--secondary)] border-[var(--primary)] ring-1 ring-[var(--primary)]'
+                : 'bg-[var(--background)] border-[var(--border)] hover:border-[var(--muted-foreground)]'
+            }">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-semibold text-xs sm:text-sm leading-snug line-clamp-2">${esc(cm.model)}</div>
+              <span class="text-xs px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] font-mono shrink-0">${esc(cm.capacityLabel)}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold tabular-nums text-[var(--primary)]">
+                ${formatBRL(pInfo.value)}
+                <span class="font-normal text-[var(--muted-foreground)]">${pInfo.source ? `· ${pInfo.source === 'Loja Física' ? 'Loja' : 'Web'}` : ''}</span>
+              </span>
+              <span class="text-[var(--muted-foreground)]">${eqCount} rival(is)</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      cardsEl.querySelectorAll('[data-cm]').forEach(btn => {
+        btn.addEventListener('click', () => selectColormaq(btn.dataset.cm));
+      });
+    }
+
+    function renderDuel() {
+      let cm = getProductById(state.activeColormaqId);
+      if (!cm || cm.category !== state.activeCategory) {
+        const list = getColormaqByCategory(state.activeCategory);
+        cm = list[0];
+        if (!cm) return;
+        state.activeColormaqId = cm.id;
+      }
+
+      // Ensure competitors selected
+      const allCatComps = getCompetitorsByCategory(cm.category);
+      const eqComps = getMatchingCompetitors(cm);
+      if (state.selectedCompetitorIds.length === 0 || !state.selectedCompetitorIds.some(id => allCatComps.some(c => c.id === id))) {
+        state.selectedCompetitorIds = eqComps.map(c => c.id);
+      }
+
+      const visiblePool = state.showAllCatCompetitors ? allCatComps : eqComps;
+      // Also include any selected id outside eqComps
+      state.selectedCompetitorIds.forEach(id => {
+        const item = allCatComps.find(c => c.id === id);
+        if (item && !visiblePool.some(v => v.id === id)) visiblePool.push(item);
+      });
+
+      const selectedComps = state.selectedCompetitorIds
+        .map(id => allCatComps.find(c => c.id === id))
+        .filter(Boolean);
+
+      // Header info
+      document.getElementById('duelModelCode').textContent = cm.code || '';
+      document.getElementById('duelTitle').textContent = cm.model;
+      document.getElementById('duelSubtitle').textContent = `${cm.power} · ${cm.extraMetric} · Procel ${cm.procel} · RA ${cm.raScore || '—'} (${cm.raSeal || ''})`;
+
+      const hasField = Boolean(cm.storePrice || (cm.fieldNotes && cm.fieldNotes.trim()));
+      document.getElementById('duelFieldIndicator').classList.toggle('hidden', !hasField);
+
+      // Quick victory score
+      let wins = 0;
+      let totalChecks = 0;
+      const cmP = effectivePrice(cm).value;
+      if (selectedComps.length > 0) {
+        const compPrices = selectedComps.map(c => effectivePrice(c).value).filter(Boolean);
+        if (cmP && compPrices.length) {
+          totalChecks++;
+          if (cmP <= Math.min(...compPrices) * 1.02) wins++;
+        }
+        const compRa = selectedComps.map(c => c.raScore).filter(Boolean);
+        if (cm.raScore && compRa.length) {
+          totalChecks++;
+          if (cm.raScore >= Math.max(...compRa)) wins++;
+        }
+        if (cm.consumptionWater > 0) {
+          const waters = selectedComps.map(c => c.consumptionWater).filter(v => v > 0);
+          if (waters.length) {
+            totalChecks++;
+            const avgW = waters.reduce((a, b) => a + b, 0) / waters.length;
+            if (cm.consumptionWater <= avgW) wins++;
+          }
+        }
+        if (cm.consumptionEnergy > 0) {
+          const energies = selectedComps.map(c => c.consumptionEnergy).filter(v => v > 0);
+          if (energies.length) {
+            totalChecks++;
+            const avgE = energies.reduce((a, b) => a + b, 0) / energies.length;
+            if (cm.consumptionEnergy <= avgE) wins++;
+          }
+        }
+      }
+      document.getElementById('duelScorePill').innerHTML = totalChecks > 0
+        ? `<span class="text-[var(--success)]">Vence ${wins}/${totalChecks}</span> critérios-chave`
+        : `${selectedComps.length} concorrente(s)`;
+
+      // Toggle all button text
+      const toggleBtn = document.getElementById('btnToggleAllCompetitors');
+      if (allCatComps.length > eqComps.length) {
+        toggleBtn.classList.remove('hidden');
+        toggleBtn.textContent = state.showAllCatCompetitors
+          ? `Mostrar só equivalentes (${eqComps.length})`
+          : `Ver todos da categoria (${allCatComps.length})`;
+      } else {
+        toggleBtn.classList.add('hidden');
+      }
+
+      // Competitor chips
+      const chipsEl = document.getElementById('competitorChips');
+      chipsEl.innerHTML = visiblePool.map(comp => {
+        const isSelected = state.selectedCompetitorIds.includes(comp.id);
+        const pVal = effectivePrice(comp).value;
+        return `
+          <button type="button" data-comp-toggle="${comp.id}"
+            class="px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer flex items-center gap-1.5 ${
+              isSelected
+                ? 'bg-[var(--foreground)] text-[var(--background)] border-[var(--foreground)]'
+                : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+            }">
+            <span>${isSelected ? '✓' : '+'}</span>
+            <span>${esc(comp.brand)} ${esc(comp.code || comp.capacityLabel)}</span>
+            ${pVal ? `<span class="opacity-75 tabular-nums">${formatBRL(pVal)}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      chipsEl.querySelectorAll('[data-comp-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.compToggle;
+          if (state.selectedCompetitorIds.includes(id)) {
+            if (state.selectedCompetitorIds.length > 1) {
+              state.selectedCompetitorIds = state.selectedCompetitorIds.filter(x => x !== id);
+            } else {
+              showToast('Mantenha pelo menos 1 concorrente na comparação.');
+              return;
+            }
+          } else {
+            state.selectedCompetitorIds.push(id);
+          }
+          renderDuel();
+        });
+      });
+
+      // Tabs styling
+      document.querySelectorAll('.duel-tab').forEach(tabBtn => {
+        const active = tabBtn.dataset.tab === state.activeTab;
+        tabBtn.className = `duel-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)]'
+        }`;
+      });
+
+      document.getElementById('tabTable').classList.toggle('hidden', state.activeTab !== 'table');
+      document.getElementById('tabPitch').classList.toggle('hidden', state.activeTab !== 'pitch');
+      document.getElementById('tabField').classList.toggle('hidden', state.activeTab !== 'field');
+
+      renderComparisonTable(cm, selectedComps);
+      renderPitchTab(cm, selectedComps);
+      renderFieldTab(cm, selectedComps);
+    }
+
+    // =========================================================================
+    // TAB 1: TABELA LADO A LADO (COLUNA COLORMAQ FIXA À ESQUERDA)
+    // =========================================================================
+    function renderComparisonTable(cm, comps) {
+      const table = document.getElementById('compareTable');
+      const catMeta = CATEGORIES.find(c => c.id === cm.category) || { metricLabel: 'Recursos' };
+      const cmEff = effectivePrice(cm).value;
+
+      // Header Row: Colormaq pinned on left + competitors scrolling on right
+      const thead = `
+        <thead>
+          <tr class="border-b border-[var(--border)]">
+            <th class="sticky-corner col-shadow bg-[var(--card)] p-2.5 sm:p-3 min-w-[165px] max-w-[200px] sm:min-w-[220px] align-top border-r border-[var(--border)]">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-[11px] font-bold">COLORMAQ</span>
+                <button type="button" data-edit-id="${cm.id}" class="text-[11px] text-[var(--link)] hover:underline cursor-pointer">Editar</button>
+              </div>
+              <div class="font-bold text-xs sm:text-sm leading-tight">${esc(cm.model)}</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${esc(cm.code || cm.capacityLabel)}</div>
+            </th>
+            ${comps.map(c => `
+              <th class="sticky-head bg-[var(--background)] p-2.5 sm:p-3 min-w-[160px] max-w-[210px] sm:min-w-[195px] align-top border-r border-[var(--card-border)] last:border-r-0">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] text-[11px] font-bold">${esc(c.brand.toUpperCase())}</span>
+                  <button type="button" data-edit-id="${c.id}" class="text-[11px] text-[var(--link)] hover:underline cursor-pointer">Editar</button>
+                </div>
+                <div class="font-semibold text-xs sm:text-sm leading-tight">${esc(c.model)}</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${esc(c.code || c.capacityLabel)}</div>
+              </th>
+            `).join('')}
+          </tr>
+        </thead>
+      `;
+
+      function buildRow(label, cmHtml, compHtmls, rowClass = '') {
+        return `
+          <tr class="border-b border-[var(--card-border)] last:border-b-0 ${rowClass}">
+            <td class="sticky-col col-shadow bg-[var(--card)] p-2.5 sm:p-3 align-top border-r border-[var(--border)]">
+              <div class="text-[11px] uppercase tracking-wider font-semibold text-[var(--muted-foreground)] mb-0.5">${esc(label)}</div>
+              <div class="text-xs sm:text-sm">${cmHtml}</div>
+            </td>
+            ${compHtmls.map(html => `
+              <td class="p-2.5 sm:p-3 align-top border-r border-[var(--card-border)] last:border-r-0 text-xs sm:text-sm">
+                ${html}
+              </td>
+            `).join('')}
+          </tr>
+        `;
+      }
+
+      // Row 1: Preço Internet
+      const rowWebPrice = buildRow(
+        'Preço Internet (Ref.)',
+        `<span class="font-bold tabular-nums">${formatBRL(cm.webPrice)}</span>`,
+        comps.map(c => {
+          const diff = (c.webPrice && cm.webPrice) ? (c.webPrice - cm.webPrice) : null;
+          let badge = '';
+          if (diff !== null && Math.abs(diff) >= 20) {
+            badge = diff > 0
+              ? `<div class="text-[11px] font-semibold text-[var(--success)] tabular-nums">+${formatBRL(diff)} mais caro</div>`
+              : `<div class="text-[11px] font-semibold text-[var(--warning)] tabular-nums">${formatBRL(diff)} mais barato</div>`;
+          }
+          return `<span class="font-semibold tabular-nums">${formatBRL(c.webPrice)}</span>${badge}`;
+        })
+      );
+
+      // Row 2: Preço Loja Física (Campo)
+      const rowStorePrice = buildRow(
+        'Preço Loja Física (Campo)',
+        cm.storePrice
+          ? `<button type="button" data-edit-id="${cm.id}" class="text-left group cursor-pointer"><span class="font-bold tabular-nums text-[var(--primary)]">${formatBRL(cm.storePrice)}</span><div class="text-[11px] text-[var(--muted-foreground)] group-hover:underline">${esc(cm.storeName || 'Anotado em campo')}</div></button>`
+          : `<button type="button" data-edit-id="${cm.id}" class="text-xs text-[var(--link)] hover:underline cursor-pointer">+ Anotar preço loja</button>`,
+        comps.map(c => {
+          if (c.storePrice) {
+            const diff = cmEff ? (Number(c.storePrice) - cmEff) : null;
+            const diffTxt = diff !== null && Math.abs(diff) >= 20
+              ? (diff > 0 ? `<div class="text-[11px] text-[var(--success)] font-semibold">+${formatBRL(diff)} vs Colormaq</div>` : `<div class="text-[11px] text-[var(--warning)] font-semibold">${formatBRL(diff)} vs Colormaq</div>`)
+              : '';
+            return `<button type="button" data-edit-id="${c.id}" class="text-left group cursor-pointer"><span class="font-bold tabular-nums">${formatBRL(c.storePrice)}</span><div class="text-[11px] text-[var(--muted-foreground)] group-hover:underline">${esc(c.storeName || 'Loja física')}</div>${diffTxt}</button>`;
+          }
+          return `<button type="button" data-edit-id="${c.id}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--link)] hover:underline cursor-pointer">+ Anotar preço</button>`;
+        })
+      );
+
+      // Row 3: Reclame Aqui & Avaliações
+      const rowReputation = buildRow(
+        'Reclame Aqui & Nota',
+        `<div class="flex flex-wrap items-center gap-1.5">
+          <span class="font-bold text-[var(--success)] tabular-nums">RA ${esc(cm.raScore || '—')}</span>
+          ${cm.raSeal ? `<span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[11px] font-bold text-[var(--success)]">${esc(cm.raSeal)}</span>` : ''}
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5 tabular-nums">★ ${esc(cm.rating || '—')} / 5,0</div>`,
+        comps.map(c => {
+          const betterCm = cm.raScore && c.raScore && cm.raScore > c.raScore;
+          return `
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-semibold tabular-nums ${betterCm ? 'text-[var(--warning)]' : ''}">RA ${esc(c.raScore || '—')}</span>
+              ${c.raSeal ? `<span class="text-[11px] text-[var(--muted-foreground)]">(${esc(c.raSeal)})</span>` : ''}
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5 tabular-nums">★ ${esc(c.rating || '—')} / 5,0</div>
+          `;
+        })
+      );
+
+      // Row 4: Capacidade
+      const rowCap = buildRow(
+        'Capacidade',
+        `<span class="font-bold">${esc(cm.capacityLabel)}</span>`,
+        comps.map(c => `<span class="font-medium">${esc(c.capacityLabel)}</span>`)
+      );
+
+      // Row 5: Potência / Motor
+      const rowPower = buildRow(
+        'Motor / Potência',
+        `<span class="font-medium">${esc(cm.power)}</span>`,
+        comps.map(c => `<span>${esc(c.power)}</span>`)
+      );
+
+      // Row 6: Consumo & Procel
+      const rowCons = buildRow(
+        'Consumo & Procel',
+        `<div class="font-medium">${esc(cm.consumption)}</div><div class="text-[11px] text-[var(--success)] font-semibold mt-0.5">Procel: ${esc(cm.procel)}</div>`,
+        comps.map(c => {
+          let highlight = '';
+          if (cm.consumptionWater > 0 && c.consumptionWater > cm.consumptionWater + 5) highlight = 'text-[var(--warning)]';
+          else if (cm.category === 'ar' && cm.consumptionEnergy > 0 && c.consumptionEnergy > cm.consumptionEnergy + 10) highlight = 'text-[var(--warning)]';
+          return `<div class="${highlight}">${esc(c.consumption)}</div><div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">Procel: ${esc(c.procel)}</div>`;
+        })
+      );
+
+      // Row 7: Métrica específica da categoria
+      const rowExtra = buildRow(
+        catMeta.metricLabel,
+        `<span class="font-medium">${esc(cm.extraMetric)}</span>`,
+        comps.map(c => `<span>${esc(c.extraMetric)}</span>`)
+      );
+
+      // Row 8: Garantia & Voltagem
+      const rowWarranty = buildRow(
+        'Garantia & Voltagem',
+        `<div>${esc(cm.warranty)}</div><div class="text-[11px] text-[var(--muted-foreground)]">${esc(cm.voltage)} · ${esc(cm.dimensions || '')}</div>`,
+        comps.map(c => `<div>${esc(c.warranty)}</div><div class="text-[11px] text-[var(--muted-foreground)]">${esc(c.voltage)} · ${esc(c.dimensions || '')}</div>`)
+      );
+
+      // Row 9: Diferenciais
+      const rowHighlights = buildRow(
+        'Diferenciais',
+        `<ul class="space-y-1 text-xs">${(cm.highlights || []).map(h => `<li class="flex gap-1.5"><span class="text-[var(--success)] shrink-0">•</span><span>${esc(h)}</span></li>`).join('')}</ul>`,
+        comps.map(c => `<ul class="space-y-1 text-xs">${(c.highlights || []).map(h => `<li class="flex gap-1.5"><span class="text-[var(--muted-foreground)] shrink-0">•</span><span>${esc(h)}</span></li>`).join('')}</ul>`)
+      );
+
+      // Row 10: Pontos fracos / Reclamações
+      const rowWeak = buildRow(
+        'Queixas comuns',
+        `<ul class="space-y-1 text-xs text-[var(--muted-foreground)]">${(cm.complaints || []).map(h => `<li class="flex gap-1.5"><span class="text-[var(--warning)] shrink-0">!</span><span>${esc(h)}</span></li>`).join('') || '<li>Sem queixas registradas</li>'}</ul>`,
+        comps.map(c => `<ul class="space-y-1 text-xs">${(c.complaints || []).map(h => `<li class="flex gap-1.5"><span class="text-[var(--error)] shrink-0">!</span><span>${esc(h)}</span></li>`).join('') || '<li class="text-[var(--muted-foreground)]">Sem queixas registradas</li>'}</ul>`)
+      );
+
+      // Row 11: Anotações de Campo
+      const rowNotes = buildRow(
+        'Anotação de Campo',
+        cm.fieldNotes
+          ? `<div class="text-xs italic">${esc(cm.fieldNotes)}</div>`
+          : `<button type="button" data-edit-id="${cm.id}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--link)] cursor-pointer">+ Adicionar nota</button>`,
+        comps.map(c => c.fieldNotes
+          ? `<div class="text-xs italic">${esc(c.fieldNotes)}</div>`
+          : `<button type="button" data-edit-id="${c.id}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--link)] cursor-pointer">+ Adicionar nota</button>`
+        )
+      );
+
+      table.innerHTML = `${thead}<tbody>${rowWebPrice}${rowStorePrice}${rowReputation}${rowCap}${rowPower}${rowCons}${rowExtra}${rowWarranty}${rowHighlights}${rowWeak}${rowNotes}</tbody>`;
+
+      table.querySelectorAll('[data-edit-id]').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal(btn.dataset.editId));
+      });
+    }
+
+    // =========================================================================
+    // TAB 2: PRÓS, CONTRAS & QUEBRA DE OBJEÇÕES
+    // =========================================================================
+    function renderPitchTab(cm, selectedComps) {
+      // Focus selector
+      const focusEl = document.getElementById('pitchFocusChips');
+      if (state.pitchFocusCompId !== 'all' && !selectedComps.some(c => c.id === state.pitchFocusCompId)) {
+        state.pitchFocusCompId = 'all';
+      }
+
+      focusEl.innerHTML = [
+        { id: 'all', label: `Todos (${selectedComps.length})` },
+        ...selectedComps.map(c => ({ id: c.id, label: `${c.brand} ${c.code || c.capacityLabel}` }))
+      ].map(opt => {
+        const active = state.pitchFocusCompId === opt.id;
+        return `
+          <button type="button" data-focus="${opt.id}"
+            class="px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer transition ${
+              active
+                ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+                : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+            }">
+            ${esc(opt.label)}
+          </button>
+        `;
+      }).join('');
+
+      focusEl.querySelectorAll('[data-focus]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.pitchFocusCompId = btn.dataset.focus;
+          renderPitchTab(cm, selectedComps);
+        });
+      });
+
+      const targetComps = state.pitchFocusCompId === 'all'
+        ? selectedComps
+        : selectedComps.filter(c => c.id === state.pitchFocusCompId);
+
+      const { pros, objections } = generateDuelInsights(cm, targetComps);
+
+      // Render Pros
+      const prosList = document.getElementById('prosList');
+      prosList.innerHTML = pros.map(item => `
+        <li class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] flex items-start justify-between gap-2 text-xs sm:text-sm">
+          <div class="space-y-0.5 min-w-0">
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-[var(--success)]">${esc(item.tag)}</span>
+            <p class="leading-snug">${esc(item.text)}</p>
+          </div>
+          ${!item.auto ? `
+            <button type="button" data-del-pro="${item.idx}" title="Remover" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] px-1 cursor-pointer shrink-0">✕</button>
+          ` : ''}
+        </li>
+      `).join('');
+
+      prosList.querySelectorAll('[data-del-pro]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.delPro);
+          cm.customPros.splice(idx, 1);
+          saveState();
+          renderPitchTab(cm, selectedComps);
+        });
+      });
+
+      // Render Objections
+      const objList = document.getElementById('objectionsList');
+      if (objections.length === 0) {
+        objList.innerHTML = `<p class="text-xs text-[var(--muted-foreground)]">Nenhuma objeção cadastrada ainda. Clique em "+ Objeção" para adicionar uma resposta pronta.</p>`;
+      } else {
+        objList.innerHTML = objections.map(obj => `
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5 text-xs sm:text-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-semibold text-[var(--warning)]">Se o cliente disser: "${esc(obj.trigger)}"</div>
+              ${!obj.auto ? `<button type="button" data-del-obj="${obj.idx}" title="Remover" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] px-1 cursor-pointer shrink-0">✕</button>` : ''}
+            </div>
+            <div class="pl-2.5 border-l-2 border-[var(--primary)] leading-snug">
+              <span class="font-semibold text-[var(--primary)]">Responda: </span>${esc(obj.counter)}
+            </div>
+          </div>
+        `).join('');
+
+        objList.querySelectorAll('[data-del-obj]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.delObj);
+            cm.customObjections.splice(idx, 1);
+            saveState();
+            renderPitchTab(cm, selectedComps);
+          });
+        });
+      }
+
+      // Render Competitor Complaints Grid
+      const grid = document.getElementById('competitorComplaintsGrid');
+      grid.innerHTML = targetComps.map(c => `
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-xs sm:text-sm">${esc(c.brand)} · ${esc(c.model)}</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] tabular-nums">Reclame Aqui: ${esc(c.raScore || '—')}/10 (${esc(c.raSeal || '—')}) · Loja: ★ ${esc(c.rating || '—')}</div>
+            </div>
+            <button type="button" data-edit-comp="${c.id}" class="text-xs text-[var(--link)] hover:underline cursor-pointer shrink-0">Editar</button>
+          </div>
+          <ul class="space-y-1 text-xs">
+            ${(c.complaints || []).map(txt => `<li class="flex gap-1.5"><span class="text-[var(--error)] font-bold shrink-0">•</span><span>${esc(txt)}</span></li>`).join('') || '<li class="text-[var(--muted-foreground)]">Nenhuma reclamação cadastrada.</li>'}
+          </ul>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-edit-comp]').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal(btn.dataset.editComp));
+      });
+    }
+
+    // =========================================================================
+    // TAB 3: PESQUISA DE CAMPO (EDIÇÃO RÁPIDA INLINE)
+    // =========================================================================
+    function renderFieldTab(cm, selectedComps) {
+      const container = document.getElementById('fieldCardsContainer');
+      const items = [cm, ...selectedComps];
+
+      container.innerHTML = items.map(p => `
+        <div class="bg-[var(--card)] border ${p.isColormaq ? 'border-[var(--primary)]' : 'border-[var(--border)]'} rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold px-1.5 py-0.5 rounded ${p.isColormaq ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">
+                ${esc(p.brand.toUpperCase())}
+              </span>
+              <h4 class="text-sm font-bold mt-1 leading-snug">${esc(p.model)}</h4>
+              <div class="text-xs text-[var(--muted-foreground)] tabular-nums">Ref. Internet: <strong>${formatBRL(p.webPrice)}</strong> ${p.fieldDate ? `· Atualizado em ${esc(p.fieldDate)}` : ''}</div>
+            </div>
+            <button type="button" data-edit-full="${p.id}" class="text-xs text-[var(--link)] hover:underline cursor-pointer shrink-0">Ficha completa</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Preço Loja Física (R$)</label>
+              <input type="number" step="0.01" data-field-price="${p.id}" value="${p.storePrice ?? ''}" placeholder="Ex: 1899"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Loja / Promoção</label>
+              <input type="text" data-field-store="${p.id}" value="${esc(p.storeName || '')}" placeholder="Ex: Magalu / Feirão"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-[var(--muted-foreground)] mb-1">Anotações de Campo (acabamento, queixa real, dica que vendeu)</label>
+            <textarea rows="2" data-field-notes="${p.id}" placeholder="Anote o que viu no salão..."
+              class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">${esc(p.fieldNotes || '')}</textarea>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="button" data-save-field="${p.id}" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+              Salvar campo
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-edit-full]').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal(btn.dataset.editFull));
+      });
+
+      container.querySelectorAll('[data-save-field]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.saveField;
+          const p = getProductById(id);
+          if (!p) return;
+          const priceVal = container.querySelector(`[data-field-price="${id}"]`).value.trim();
+          const storeVal = container.querySelector(`[data-field-store="${id}"]`).value.trim();
+          const notesVal = container.querySelector(`[data-field-notes="${id}"]`).value.trim();
+          p.storePrice = priceVal === '' ? null : Number(priceVal);
+          p.storeName = storeVal;
+          p.fieldNotes = notesVal;
+          p.fieldDate = new Date().toLocaleDateString('pt-BR');
+          saveState();
+          renderDuel();
+          renderCapacityAndModels();
+          showToast(`Pesquisa de campo salva para ${p.brand} ${p.code || ''}!`);
+        });
+      });
+    }
+
+    // =========================================================================
+    // BUSCA UNIFICADA (COLORMAQ OU CONCORRENTE CITADO PELO CLIENTE)
+    // =========================================================================
+    const searchInput = document.getElementById('globalSearch');
+    const searchDropdown = document.getElementById('searchDropdown');
+    const btnClearSearch = document.getElementById('btnClearSearch');
+
+    function norm(s) {
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    searchInput.addEventListener('input', () => {
+      const q = norm(searchInput.value.trim());
+      btnClearSearch.classList.toggle('hidden', q.length === 0);
+      if (q.length < 2) {
+        searchDropdown.classList.add('hidden');
+        return;
+      }
+
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const matches = state.products.filter(p => {
+        const cat = CATEGORIES.find(c => c.id === p.category)?.label || '';
+        const hay = norm(`${p.brand} ${p.model} ${p.code} ${p.capacityLabel} ${cat} ${(p.highlights || []).join(' ')}`);
+        return tokens.every(t => hay.includes(t));
+      }).slice(0, 12);
+
+      if (matches.length === 0) {
+        searchDropdown.innerHTML = `
+          <div class="p-3 text-xs flex items-center justify-between gap-2">
+            <span class="text-[var(--muted-foreground)]">Nenhum modelo encontrado para "${esc(searchInput.value)}".</span>
+            <button id="btnSearchQuickRegister" type="button" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer shrink-0">+ Cadastrar agora</button>
+          </div>
+        `;
+        searchDropdown.classList.remove('hidden');
+        document.getElementById('btnSearchQuickRegister').addEventListener('click', () => {
+          searchDropdown.classList.add('hidden');
+          openQuickAddModal(searchInput.value.trim());
+        });
+        return;
+      }
+
+      searchDropdown.innerHTML = matches.map(p => {
+        const catLabel = CATEGORIES.find(c => c.id === p.category)?.label || '';
+        const price = effectivePrice(p);
+        return `
+          <button type="button" data-search-pick="${p.id}" class="w-full text-left px-3 py-2.5 hover:bg-[var(--secondary)] flex items-center justify-between gap-2 cursor-pointer transition">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${p.isColormaq ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">${esc(p.brand.toUpperCase())}</span>
+                <span class="text-xs font-semibold truncate">${esc(p.model)}</span>
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${esc(catLabel)} · ${esc(p.capacityLabel)} ${p.isColormaq ? '' : '· Abre duelo com equivalente Colormaq'}</div>
+            </div>
+            <span class="text-xs font-bold tabular-nums shrink-0">${formatBRL(price.value)}</span>
+          </button>
+        `;
+      }).join('');
+
+      searchDropdown.classList.remove('hidden');
+      searchDropdown.querySelectorAll('[data-search-pick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = getProductById(btn.dataset.searchPick);
+          searchDropdown.classList.add('hidden');
+          searchInput.value = '';
+          btnClearSearch.classList.add('hidden');
+          if (!picked) return;
+
+          if (picked.isColormaq) {
+            state.activeCapacity = 'all';
+            selectColormaq(picked.id);
+          } else {
+            // Find closest Colormaq equivalent in same category
+            const cms = getColormaqByCategory(picked.category);
+            let bestCm = cms.find(cm => isEquivalent(cm, picked)) || cms[0];
+            if (cms.length > 1 && picked.capacityNum) {
+              bestCm = [...cms].sort((a, b) => Math.abs((a.capacityNum || 0) - picked.capacityNum) - Math.abs((b.capacityNum || 0) - picked.capacityNum))[0];
+            }
+            state.activeCapacity = 'all';
+            if (bestCm) {
+              selectColormaq(bestCm.id, picked.id);
+              showToast(`Duelo aberto: ${bestCm.code || bestCm.model} vs ${picked.brand} ${picked.code || ''}`);
+            }
+          }
+        });
+      });
+    });
+
+    btnClearSearch.addEventListener('click', () => {
+      searchInput.value = '';
+      btnClearSearch.classList.add('hidden');
+      searchDropdown.classList.add('hidden');
+      searchInput.focus();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!searchDropdown.contains(e.target) && e.target !== searchInput) {
+        searchDropdown.classList.add('hidden');
+      }
+    });
+
+    // =========================================================================
+    // MODAIS: CADASTRO RÁPIDO + EXTRATOR INTELIGENTE DE FICHA TÉCNICA
+    // =========================================================================
+    function populateDatalistAndSelects() {
+      const catOptions = CATEGORIES.map(c => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
+      const qaCat = document.getElementById('qaCategory');
+      if (!qaCat.options.length) qaCat.innerHTML = catOptions;
+
+      const brands = [...new Set([...KNOWN_BRANDS, ...state.products.map(p => p.brand)])].sort();
+      document.getElementById('brandsDatalist').innerHTML = brands.map(b => `<option value="${esc(b)}">`).join('');
+
+      const cmSelect = document.getElementById('importTargetModel');
+      const cms = state.products.filter(p => p.isColormaq);
+      cmSelect.innerHTML = cms.map(cm => `<option value="${cm.id}" ${cm.id === state.activeColormaqId ? 'selected' : ''}>${esc(cm.model)}</option>`).join('');
+    }
+
+    function openQuickAddModal(prefillQuery = '') {
+      populateDatalistAndSelects();
+      document.getElementById('quickAddForm').reset();
+      document.getElementById('qaCategory').value = state.activeCategory;
+      document.getElementById('qaParseFeedback').textContent = '';
+      if (prefillQuery) {
+        const words = prefillQuery.split(/\s+/);
+        const foundBrand = KNOWN_BRANDS.find(b => norm(prefillQuery).includes(norm(b)));
+        if (foundBrand) document.getElementById('qaBrand').value = foundBrand;
+        document.getElementById('qaModel').value = prefillQuery;
+      }
+      document.getElementById('quickAddModal').classList.remove('hidden');
+    }
+
+    document.getElementById('btnOpenQuickAdd').addEventListener('click', () => openQuickAddModal());
+    document.getElementById('btnOpenQuickAddFromField').addEventListener('click', () => openQuickAddModal());
+
+    // Radio switch auto-fill brand for Colormaq
+    document.querySelectorAll('input[name="qaIsColormaq"]').forEach(r => {
+      r.addEventListener('change', () => {
+        const isCm = r.value === 'true';
+        const brandEl = document.getElementById('qaBrand');
+        if (isCm) {
+          brandEl.value = 'Colormaq';
+          document.getElementById('qaRaScore').value = '8.4';
+        } else if (brandEl.value === 'Colormaq') {
+          brandEl.value = '';
+          document.getElementById('qaRaScore').value = '';
+        }
+      });
+    });
+
+    // External search buttons for live lookup
+    document.getElementById('btnSearchGoogleSpec').addEventListener('click', () => {
+      const b = document.getElementById('qaBrand').value.trim();
+      const m = document.getElementById('qaModel').value.trim();
+      const q = encodeURIComponent(`${b} ${m} ficha tecnica especificacoes preco`.trim());
+      window.open(`https://www.google.com/search?q=${q}`, '_blank', 'noopener');
+    });
+
+    document.getElementById('btnSearchMlPrice').addEventListener('click', () => {
+      const b = document.getElementById('qaBrand').value.trim();
+      const m = document.getElementById('qaModel').value.trim();
+      const q = encodeURIComponent(`${b} ${m}`.trim());
+      window.open(`https://lista.mercadolivre.com.br/${q}`, '_blank', 'noopener');
+    });
+
+    // Smart Spec Text Parser
+    document.getElementById('btnParseSpecText').addEventListener('click', () => {
+      const text = document.getElementById('qaPasteSpec').value;
+      if (!text.trim()) {
+        document.getElementById('qaParseFeedback').textContent = 'Cole um trecho de texto acima primeiro.';
+        return;
+      }
+      let found = [];
+
+      // Preço (R$ 1.899,90 ou R$ 1899)
+      const priceM = text.match(/R\$\s*([\d.]+(?:,\d{2})?)/i);
+      if (priceM) {
+        const val = parseFloat(priceM[1].replace(/\./g, '').replace(',', '.'));
+        if (!isNaN(val)) {
+          document.getElementById('qaWebPrice').value = Math.round(val);
+          found.push(`Preço R$ ${Math.round(val)}`);
+        }
+      }
+
+      // Capacidade (BTUs, kg, L)
+      const btuM = text.match(/(\d{1,2}\.?\d{3})\s*btu/i);
+      const kgM = text.match(/(\d+(?:[.,]\d+)?)\s*kg/i);
+      const litM = text.match(/(\d+(?:[.,]\d+)?)\s*(?:l|litros?)\b/i);
+      if (btuM) {
+        const cleanBtu = Number(btuM[1].replace('.', '')).toLocaleString('pt-BR') + ' BTUs';
+        document.getElementById('qaCapacityLabel').value = cleanBtu;
+        found.push(cleanBtu);
+      } else if (kgM) {
+        document.getElementById('qaCapacityLabel').value = `${kgM[1]}kg`;
+        found.push(`${kgM[1]}kg`);
+      } else if (litM) {
+        document.getElementById('qaCapacityLabel').value = `${litM[1]}L`;
+        found.push(`${litM[1]}L`);
+      }
+
+      // Potência W
+      const wattM = text.match(/(\d{2,4})\s*w(?:atts)?\b/i);
+      if (wattM) {
+        const inv = /inverter/i.test(text) ? 'Inverter · ' : '';
+        document.getElementById('qaPower').value = `${inv}${wattM[1]}W`;
+        found.push(`${wattM[1]}W`);
+      } else if (/inverter/i.test(text)) {
+        document.getElementById('qaPower').value = 'Inverter';
+        found.push('Inverter');
+      }
+
+      // Consumo
+      const kwhM = text.match(/(\d+(?:[.,]\d+)?)\s*kwh(?:\/(?:ciclo|ano|m[eê]s))?/i);
+      const waterM = text.match(/(\d+(?:[.,]\d+)?)\s*l(?:itros)?\/ciclo/i);
+      const consParts = [];
+      if (waterM) consParts.push(`${waterM[1]}L/ciclo`);
+      if (kwhM) consParts.push(kwhM[0]);
+      if (consParts.length) {
+        document.getElementById('qaConsumption').value = consParts.join(' · ');
+        found.push(consParts.join(' · '));
+      }
+
+      // Selo Procel
+      const procelM = text.match(/(?:procel|efici[eê]ncia|classe|selo)\s*(?:energ[eé]tica)?[:\s]*([ABC])\b/i);
+      if (procelM) {
+        document.getElementById('qaProcel').value = procelM[1].toUpperCase();
+        found.push(`Procel ${procelM[1].toUpperCase()}`);
+      }
+
+      // Recursos chave
+      const feats = [];
+      if (/inox/i.test(text)) feats.push('Cesto/Acabamento Inox');
+      if (/wi-?fi/i.test(text)) feats.push('Wi-Fi');
+      if (/r-?32/i.test(text)) feats.push('Gás R-32');
+      if (/cobre/i.test(text)) feats.push('Serpentina Cobre');
+      if (/compressor/i.test(text)) feats.push('Refrigeração Compressor');
+      if (/digital|touch/i.test(text)) feats.push('Painel Digital');
+      const rpmM = text.match(/(\d{3,4})\s*rpm/i);
+      if (rpmM) feats.push(`${rpmM[1]} RPM`);
+      const progM = text.match(/(\d{1,2})\s*programas/i);
+      if (progM) feats.push(`${progM[1]} programas`);
+      if (feats.length) {
+        document.getElementById('qaHighlights').value = feats.join(', ');
+        found.push(`${feats.length} recursos`);
+      }
+
+      document.getElementById('qaParseFeedback').textContent = found.length
+        ? `Extraído: ${found.join(' · ')}`
+        : 'Não achei padrões numéricos claros — preencha os campos abaixo manualmente.';
+    });
+
+    // Submit Quick Add
+    document.getElementById('quickAddForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const isCm = document.querySelector('input[name="qaIsColormaq"]:checked').value === 'true';
+      const category = document.getElementById('qaCategory').value;
+      const brand = document.getElementById('qaBrand').value.trim() || (isCm ? 'Colormaq' : 'Outro');
+      const model = document.getElementById('qaModel').value.trim();
+      const capacityLabel = document.getElementById('qaCapacityLabel').value.trim();
+      const numM = capacityLabel.replace(/\./g, '').match(/(\d+(?:[.,]\d+)?)/);
+      const capacityNum = numM ? parseFloat(numM[1].replace(',', '.')) : 0;
+
+      const storeVal = document.getElementById('qaStorePrice').value.trim();
+      const webVal = document.getElementById('qaWebPrice').value.trim();
+      const consTxt = document.getElementById('qaConsumption').value.trim();
+      const powerTxt = document.getElementById('qaPower').value.trim();
+      const pNumM = powerTxt.match(/(\d{2,4})\s*w/i);
+      const wNumM = consTxt.match(/(\d+(?:[.,]\d+)?)\s*l/i);
+      const eNumM = consTxt.match(/(\d+(?:[.,]\d+)?)\s*kwh/i);
+
+      const newProd = {
+        id: `${isCm ? 'cm' : 'comp'}-custom-${Date.now()}`,
+        isColormaq: isCm,
+        isCustom: true,
+        category,
+        brand: isCm ? 'Colormaq' : brand,
+        model,
+        code: model.split(' ').slice(-1)[0] || capacityLabel,
+        capacityNum,
+        capacityLabel,
+        webPrice: webVal === '' ? null : Number(webVal),
+        storePrice: storeVal === '' ? null : Number(storeVal),
+        storeName: document.getElementById('qaStoreName').value.trim(),
+        fieldDate: new Date().toLocaleDateString('pt-BR'),
+        fieldNotes: document.getElementById('qaFieldNotes').value.trim(),
+        power: powerTxt || '—',
+        powerNum: pNumM ? Number(pNumM[1]) : 0,
+        consumption: consTxt || '—',
+        consumptionWater: wNumM ? parseFloat(wNumM[1].replace(',', '.')) : 0,
+        consumptionEnergy: eNumM ? parseFloat(eNumM[1].replace(',', '.')) : 0,
+        extraMetric: document.getElementById('qaHighlights').value.trim().split(',')[0] || '—',
+        procel: document.getElementById('qaProcel').value,
+        warranty: document.getElementById('qaWarranty').value.trim() || '12 meses',
+        voltage: '127V ou 220V',
+        dimensions: '',
+        rating: document.getElementById('qaRating').value ? Number(document.getElementById('qaRating').value) : null,
+        raScore: document.getElementById('qaRaScore').value ? Number(document.getElementById('qaRaScore').value) : null,
+        raSeal: isCm ? 'RA1000' : '',
+        highlights: document.getElementById('qaHighlights').value.split(',').map(s => s.trim()).filter(Boolean),
+        complaints: [],
+        customPros: [],
+        customObjections: []
+      };
+
+      state.products.push(newProd);
+      document.getElementById('quickAddModal').classList.add('hidden');
+
+      if (isCm) {
+        state.activeCategory = category;
+        state.activeCapacity = 'all';
+        selectColormaq(newProd.id);
+      } else {
+        state.activeCategory = category;
+        const cms = getColormaqByCategory(category);
+        const currentCm = cms.find(c => c.id === state.activeColormaqId) || cms[0];
+        if (currentCm) {
+          selectColormaq(currentCm.id, newProd.id);
+        } else {
+          saveState();
+          renderAll();
+        }
+      }
+      showToast(`${newProd.brand} ${newProd.model} cadastrado e adicionado à comparação!`);
+    });
+
+    // =========================================================================
+    // MODAL: EDITAR PRODUTO EXISTENTE
+    // =========================================================================
+    function openEditModal(productId) {
+      const p = getProductById(productId);
+      if (!p) return;
+      document.getElementById('editModalTitle').textContent = `Editar · ${p.brand} ${p.code || ''}`;
+      document.getElementById('editId').value = p.id;
+      document.getElementById('editStorePrice').value = p.storePrice ?? '';
+      document.getElementById('editStoreName').value = p.storeName || '';
+      document.getElementById('editFieldNotes').value = p.fieldNotes || '';
+      document.getElementById('editModel').value = p.model || '';
+      document.getElementById('editWebPrice').value = p.webPrice ?? '';
+      document.getElementById('editCapacityLabel').value = p.capacityLabel || '';
+      document.getElementById('editPower').value = p.power || '';
+      document.getElementById('editConsumption').value = p.consumption || '';
+      document.getElementById('editExtraMetric').value = p.extraMetric || '';
+      document.getElementById('editProcel').value = p.procel || '';
+      document.getElementById('editWarranty').value = p.warranty || '';
+      document.getElementById('editVoltage').value = p.voltage || '';
+      document.getElementById('editRating').value = p.rating ?? '';
+      document.getElementById('editRaScore').value = p.raScore ?? '';
+      document.getElementById('editHighlights').value = (p.highlights || []).join(', ');
+      document.getElementById('editComplaints').value = (p.complaints || []).join('\n');
+
+      const delBtn = document.getElementById('btnDeleteProduct');
+      delBtn.classList.toggle('hidden', !p.isCustom);
+
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    document.getElementById('btnEditActiveCm').addEventListener('click', () => {
+      openEditModal(state.activeColormaqId);
+    });
+
+    document.getElementById('editForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const p = getProductById(id);
+      if (!p) return;
+
+      const sp = document.getElementById('editStorePrice').value.trim();
+      const wp = document.getElementById('editWebPrice').value.trim();
+      p.storePrice = sp === '' ? null : Number(sp);
+      p.storeName = document.getElementById('editStoreName').value.trim();
+      p.fieldNotes = document.getElementById('editFieldNotes').value.trim();
+      p.fieldDate = new Date().toLocaleDateString('pt-BR');
+
+      p.model = document.getElementById('editModel').value.trim();
+      p.webPrice = wp === '' ? null : Number(wp);
+      p.capacityLabel = document.getElementById('editCapacityLabel').value.trim();
+      p.power = document.getElementById('editPower').value.trim();
+      p.consumption = document.getElementById('editConsumption').value.trim();
+      p.extraMetric = document.getElementById('editExtraMetric').value.trim();
+      p.procel = document.getElementById('editProcel').value.trim();
+      p.warranty = document.getElementById('editWarranty').value.trim();
+      p.voltage = document.getElementById('editVoltage').value.trim();
+      const rt = document.getElementById('editRating').value.trim();
+      const ra = document.getElementById('editRaScore').value.trim();
+      p.rating = rt === '' ? null : Number(rt);
+      p.raScore = ra === '' ? null : Number(ra);
+      p.highlights = document.getElementById('editHighlights').value.split(',').map(s => s.trim()).filter(Boolean);
+      p.complaints = document.getElementById('editComplaints').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+      saveState();
+      document.getElementById('editModal').classList.add('hidden');
+      renderAll();
+      showToast('Alterações salvas com sucesso!');
+    });
+
+    document.getElementById('btnDeleteProduct').addEventListener('click', () => {
+      const id = document.getElementById('editId').value;
+      const p = getProductById(id);
+      if (!p || !p.isCustom) return;
+      state.products = state.products.filter(x => x.id !== id);
+      state.selectedCompetitorIds = state.selectedCompetitorIds.filter(x => x !== id);
+      saveState();
+      document.getElementById('editModal').classList.add('hidden');
+      renderAll();
+      showToast('Produto removido.');
+    });
+
+    // =========================================================================
+    // ADICIONAR PRÓ / QUEBRA DE OBJEÇÃO PERSONALIZADOS (INLINE, SEM PROMPT)
+    // =========================================================================
+    const inlineProForm = document.getElementById('inlineProForm');
+    const inlineProInput = document.getElementById('inlineProInput');
+    document.getElementById('btnAddPro').addEventListener('click', () => {
+      inlineProForm.classList.toggle('hidden');
+      if (!inlineProForm.classList.contains('hidden')) inlineProInput.focus();
+    });
+    document.getElementById('btnCancelPro').addEventListener('click', () => {
+      inlineProInput.value = '';
+      inlineProForm.classList.add('hidden');
+    });
+    inlineProForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cm = getProductById(state.activeColormaqId);
+      const txt = inlineProInput.value.trim();
+      if (!cm || !txt) return;
+      cm.customPros = cm.customPros || [];
+      cm.customPros.push(txt);
+      inlineProInput.value = '';
+      inlineProForm.classList.add('hidden');
+      saveState();
+      renderDuel();
+      showToast('Argumento adicionado!');
+    });
+
+    const inlineObjForm = document.getElementById('inlineObjForm');
+    const inlineObjTrigger = document.getElementById('inlineObjTrigger');
+    const inlineObjCounter = document.getElementById('inlineObjCounter');
+    document.getElementById('btnAddObjection').addEventListener('click', () => {
+      inlineObjForm.classList.toggle('hidden');
+      if (!inlineObjForm.classList.contains('hidden')) inlineObjTrigger.focus();
+    });
+    document.getElementById('btnCancelObj').addEventListener('click', () => {
+      inlineObjTrigger.value = '';
+      inlineObjCounter.value = '';
+      inlineObjForm.classList.add('hidden');
+    });
+    inlineObjForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cm = getProductById(state.activeColormaqId);
+      const trigger = inlineObjTrigger.value.trim();
+      const counter = inlineObjCounter.value.trim();
+      if (!cm || !trigger || !counter) return;
+      cm.customObjections = cm.customObjections || [];
+      cm.customObjections.push({ trigger, counter });
+      inlineObjTrigger.value = '';
+      inlineObjCounter.value = '';
+      inlineObjForm.classList.add('hidden');
+      saveState();
+      renderDuel();
+      showToast('Quebra de objeção salva!');
+    });
+
+    // =========================================================================
+    // IMPORTAR APRESENTAÇÃO & BACKUP
+    // =========================================================================
+    document.getElementById('btnOpenDataModal').addEventListener('click', () => {
+      populateDatalistAndSelects();
+      document.getElementById('importFeedback').textContent = '';
+      document.getElementById('dataModal').classList.remove('hidden');
+    });
+
+    document.getElementById('btnImportPresentation').addEventListener('click', () => {
+      const targetId = document.getElementById('importTargetModel').value;
+      const raw = document.getElementById('importPresentationText').value;
+      const cm = getProductById(targetId);
+      if (!cm) return;
+      const lines = raw.split('\n').map(l => l.replace(/^[-•*▪]\s*/, '').trim()).filter(Boolean);
+      if (lines.length === 0) {
+        document.getElementById('importFeedback').textContent = 'Cole pelo menos uma linha.';
+        return;
+      }
+      cm.customPros = cm.customPros || [];
+      cm.highlights = cm.highlights || [];
+      lines.forEach(line => {
+        if (!cm.highlights.includes(line) && !cm.customPros.includes(line)) {
+          cm.customPros.push(line);
+        }
+      });
+      saveState();
+      document.getElementById('importPresentationText').value = '';
+      document.getElementById('importFeedback').textContent = `${lines.length} ponto(s) importado(s) para ${cm.model}!`;
+      renderAll();
+    });
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const payload = JSON.stringify({ exportedAt: new Date().toISOString(), products: state.products }, null, 2);
+      downloadFile(`colormaq-comparador-backup-${new Date().toISOString().slice(0, 10)}.json`, payload, 'application/json');
+      showToast('Backup JSON baixado!');
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const headers = ['Tipo', 'Categoria', 'Marca', 'Modelo', 'Capacidade', 'Preco_Internet', 'Preco_Loja_Fisica', 'Loja_Vista', 'Potencia_Motor', 'Consumo', 'Procel', 'Nota_Loja', 'Reclame_Aqui', 'Garantia', 'Anotacoes_Campo'];
+      const rows = state.products.map(p => [
+        p.isColormaq ? 'Colormaq' : 'Concorrente',
+        CATEGORIES.find(c => c.id === p.category)?.label || p.category,
+        p.brand, p.model, p.capacityLabel,
+        p.webPrice ?? '', p.storePrice ?? '', p.storeName || '',
+        p.power, p.consumption, p.procel, p.rating ?? '', p.raScore ?? '',
+        p.warranty, (p.fieldNotes || '').replace(/\r?\n/g, ' ')
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'));
+      const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      downloadFile(`colormaq-comparador-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8;');
+      showToast('Planilha CSV exportada!');
+    });
+
+    document.getElementById('inputImportJson').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : parsed.products;
+          if (!Array.isArray(list) || list.length === 0) throw new Error('Formato inválido');
+          state.products = list;
+          saveState();
+          renderAll();
+          document.getElementById('dataModal').classList.add('hidden');
+          showToast(`Backup restaurado (${list.length} produtos)!`);
+        } catch (err) {
+          showToast('Arquivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Reset Reference Data ONLY while strictly protecting Field Research & Custom Products
+    document.getElementById('btnResetRefOnly').addEventListener('click', () => {
+      const fieldBackupById = {};
+      const customItems = [];
+      state.products.forEach(p => {
+        if (p.isCustom) {
+          customItems.push(p);
+        } else {
+          fieldBackupById[p.id] = {
+            storePrice: p.storePrice,
+            storeName: p.storeName,
+            fieldDate: p.fieldDate,
+            fieldNotes: p.fieldNotes,
+            customPros: p.customPros || [],
+            customObjections: p.customObjections || []
+          };
+        }
+      });
+
+      const refreshed = deepClone(INITIAL_PRODUCTS).map(base => {
+        const saved = fieldBackupById[base.id];
+        if (saved) {
+          base.storePrice = saved.storePrice;
+          base.storeName = saved.storeName;
+          base.fieldDate = saved.fieldDate;
+          base.fieldNotes = saved.fieldNotes;
+          if (saved.customPros.length) base.customPros = saved.customPros;
+          if (saved.customObjections.length) base.customObjections = saved.customObjections;
+        }
+        return base;
+      });
+
+      state.products = [...refreshed, ...customItems];
+      saveState();
+      renderAll();
+      document.getElementById('dataModal').classList.add('hidden');
+      showToast('Catálogo base restaurado! Suas pesquisas de campo foram mantidas.');
+    });
+
+    // =========================================================================
+    // EVENTOS GERAIS DE NAVEGAÇÃO E MODAIS
+    // =========================================================================
+    document.getElementById('btnToggleAllCompetitors').addEventListener('click', () => {
+      state.showAllCatCompetitors = !state.showAllCatCompetitors;
+      renderDuel();
+    });
+
+    document.querySelectorAll('.duel-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        renderDuel();
+      });
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.close).classList.add('hidden');
+      });
+    });
+
+    ['quickAddModal', 'editModal', 'dataModal'].forEach(modalId => {
+      const m = document.getElementById(modalId);
+      m.addEventListener('click', (e) => {
+        if (e.target === m) m.classList.add('hidden');
+      });
+    });
+
+    // Boot
+    loadState();
+    selectColormaq(state.activeColormaqId || 'cm-lca14');
+  </script>
+</body>
+</html>
